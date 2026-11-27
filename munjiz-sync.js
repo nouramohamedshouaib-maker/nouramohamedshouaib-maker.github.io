@@ -1553,10 +1553,10 @@ function doPost(e) {
 
     if (perpBadge) {
       if (perp) {
-        perpBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white';
+        perpBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white';
         perpBadge.textContent = isAr ? 'مفعل 24/7 ✓' : 'Active 24/7 ✓';
       } else {
-        perpBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        perpBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
         perpBadge.textContent = isAr ? 'اختياري' : 'Optional';
       }
     }
@@ -1603,21 +1603,21 @@ function doPost(e) {
         : '—';
       const dirtyCount = (hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) ? (isAr ? 'تعديلات بانتظار الرفع' : 'Pending upload') : (isAr ? 'متطابق ✓' : 'Clean ✓');
       diagEl.innerHTML = `
-        <div class="p-2.5 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
-          <div class="text-[10px] text-slate-400">${E.escapeHtml(isAr ? 'آخر حفظ محلي' : 'Last Local Save')}</div>
-          <div class="font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${E.escapeHtml(lastLocal)}</div>
+        <div class="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
+          <div class="text-xs text-slate-400">${E.escapeHtml(isAr ? 'آخر حفظ محلي' : 'Last Local Save')}</div>
+          <div class="text-sm font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${E.escapeHtml(lastLocal)}</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
-          <div class="text-[10px] text-slate-400">${E.escapeHtml(isAr ? 'آخر مزامنة سحابية' : 'Last Cloud Sync')}</div>
-          <div class="font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${E.escapeHtml(lastCloud)}</div>
+        <div class="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
+          <div class="text-xs text-slate-400">${E.escapeHtml(isAr ? 'آخر مزامنة سحابية' : 'Last Cloud Sync')}</div>
+          <div class="text-sm font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${E.escapeHtml(lastCloud)}</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
-          <div class="text-[10px] text-slate-400">${E.escapeHtml(isAr ? 'حالة التغييرات' : 'Sync Queue')}</div>
-          <div class="font-bold text-blue-600 dark:text-blue-400 mt-0.5">${E.escapeHtml(dirtyCount)}</div>
+        <div class="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
+          <div class="text-xs text-slate-400">${E.escapeHtml(isAr ? 'حالة التغييرات' : 'Sync Queue')}</div>
+          <div class="text-sm font-bold text-blue-600 dark:text-blue-400 mt-0.5">${E.escapeHtml(dirtyCount)}</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
-          <div class="text-[10px] text-slate-400">${E.escapeHtml(isAr ? 'عناصر النسخة' : 'Workspace Items')}</div>
-          <div class="font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${root.state.tasks.length}T • ${(root.state.projects || []).length}P • ${(root.state.goals || []).length}G</div>
+        <div class="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
+          <div class="text-xs text-slate-400">${E.escapeHtml(isAr ? 'عناصر النسخة' : 'Workspace Items')}</div>
+          <div class="text-sm font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${root.state.tasks.length}T • ${(root.state.projects || []).length}P • ${(root.state.goals || []).length}G</div>
         </div>
       `;
     }

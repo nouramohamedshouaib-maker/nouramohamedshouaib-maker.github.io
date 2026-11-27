@@ -73,6 +73,24 @@
       50% { transform: scale(1.16); opacity: 1; }
     }
     .breathe-circle { animation: pulseSlow 8s ease-in-out infinite; }
+    html[dir="rtl"] body { line-height: 1.75; }
+    html[dir="ltr"] body { line-height: 1.62; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+    body, button, input, select, textarea {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    html[dir="rtl"] * { letter-spacing: normal !important; }
+    .font-mono { font-variant-numeric: tabular-nums; }
+    main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    main select,
+    main textarea,
+    .fixed form input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    .fixed form select,
+    .fixed form textarea {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
     .tab-active {
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
       color: #ffffff !important;
@@ -124,14 +142,14 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[130] flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
 
   <!-- Upcoming Task Alert Banner -->
-  <div id="upcomingAlertBanner" class="hidden bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white px-5 py-3.5 text-xs sm:text-sm font-bold items-center justify-between gap-4 shadow-lg z-50">
+  <div id="upcomingAlertBanner" class="hidden bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white px-5 py-3.5 text-sm font-bold items-center justify-between gap-4 shadow-lg z-50">
     <div class="flex items-center gap-2.5">
       <span class="text-base">🔔</span>
       <span id="upcomingAlertText">تنبيه: مهمة قادمة خلال 15 دقيقة!</span>
     </div>
     <div class="flex items-center gap-2">
-      <button type="button" id="btnStartAlertedTask" onclick="startAlertedTaskNow()" class="px-3.5 py-1.5 rounded-xl bg-white text-blue-700 font-extrabold text-xs hover:bg-blue-50 transition">ابدأ الآن</button>
-      <button type="button" id="btnDismissAlert" onclick="dismissUpcomingAlert()" class="px-2.5 py-1.5 rounded-xl bg-black/20 hover:bg-black/30 text-white text-xs transition">إغلاق ✕</button>
+      <button type="button" id="btnStartAlertedTask" onclick="startAlertedTaskNow()" class="px-3.5 py-1.5 rounded-xl bg-white text-blue-700 font-extrabold text-xs sm:text-sm hover:bg-blue-50 transition">ابدأ الآن</button>
+      <button type="button" id="btnDismissAlert" onclick="dismissUpcomingAlert()" class="px-3 py-1.5 rounded-xl bg-black/20 hover:bg-black/30 text-white text-xs sm:text-sm transition">إغلاق ✕</button>
     </div>
   </div>
 
@@ -146,7 +164,7 @@
           </div>
           <div class="flex items-center gap-2">
             <h1 id="lblAppTitle" class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">مُنْجِز</h1>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/25">PRO</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/25">PRO</span>
           </div>
           <button type="button" id="badgeStorageStatus" onclick="MunjizSync.quickGoogleSignInOrSync()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 hover:bg-blue-500/20 transition flex items-center gap-2 cursor-pointer" title="المزامنة السحابية الفورية">
             <span id="dotSyncIndicator" class="w-2 h-2 rounded-full bg-blue-500"></span>
@@ -184,7 +202,7 @@
               <span id="iconAmbientSound">🎧</span>
               <span id="lblAmbientSound" class="hidden xl:inline">تركيز</span>
             </button>
-            <select id="selectAmbientPreset" onchange="changeAmbientPreset(this.value)" class="bg-transparent text-[11px] font-bold text-blue-600 dark:text-blue-400 px-1 py-1 focus:outline-none cursor-pointer">
+            <select id="selectAmbientPreset" onchange="changeAmbientPreset(this.value)" class="bg-transparent text-xs font-bold text-blue-600 dark:text-blue-400 px-1 py-1 focus:outline-none cursor-pointer">
               <option value="rain" class="bg-white dark:bg-[#0e1525] text-slate-800 dark:text-white">🌧️ مطر</option>
               <option value="brown" class="bg-white dark:bg-[#0e1525] text-slate-800 dark:text-white">🌊 عميق</option>
               <option value="alpha" class="bg-white dark:bg-[#0e1525] text-slate-800 dark:text-white">🧠 ألفا</option>
@@ -220,21 +238,21 @@
         </button>
         <button type="button" id="navBtnProjects" onclick="switchMainView('projects')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
           <span>📁</span><span id="lblNavProjects">المشاريع</span>
-          <span id="badgeProjectsCount" class="px-1.5 py-0.2 rounded-full text-[11px] bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">0</span>
+          <span id="badgeProjectsCount" class="px-1.5 py-0.2 rounded-full text-xs bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">0</span>
         </button>
         <button type="button" id="navBtnGoals" onclick="switchMainView('goals')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
           <span>🏆</span><span id="lblNavGoals">الأهداف والنتائج</span>
         </button>
         <button type="button" id="navBtnGtd" onclick="switchMainView('gtd')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
           <span>📥</span><span id="lblNavGtd">تصفية الذهن</span>
-          <span id="badgeGtdInboxCount" class="px-1.5 py-0.2 rounded-full text-[11px] bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">0</span>
+          <span id="badgeGtdInboxCount" class="px-1.5 py-0.2 rounded-full text-xs bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">0</span>
         </button>
         <button type="button" id="navBtnMatrix" onclick="switchMainView('matrix')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
           <span>🎯</span><span id="lblNavMatrix">مصفوفة أيزنهاور</span>
         </button>
         <button type="button" id="navBtnHabits" onclick="switchMainView('habits')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
           <span>🌱</span><span id="lblNavHabits">العادات</span>
-          <span id="badgeHabitStreakTop" class="px-1.5 py-0.2 rounded-full text-[11px] bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">🔥 0</span>
+          <span id="badgeHabitStreakTop" class="px-1.5 py-0.2 rounded-full text-xs bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">🔥 0</span>
         </button>
         <button type="button" id="navBtnAnalytics" onclick="switchMainView('analytics')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
           <span>📊</span><span id="lblNavAnalytics">التحليلات</span>
@@ -250,7 +268,7 @@
         <div class="w-11 h-11 rounded-2xl bg-blue-600/25 border border-blue-400/40 flex items-center justify-center text-2xl breathe-circle">🧘</div>
         <div>
           <div class="flex items-center gap-2">
-            <span id="lblZenActiveBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-500 text-white">وضع الهدوء والتركيز نشط الآن</span>
+            <span id="lblZenActiveBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-500 text-white">وضع الهدوء والتركيز نشط الآن</span>
             <span id="zenBreathingStepText" class="text-xs font-bold text-blue-300">شهيق هادئ (4 ثوانٍ)... تركيز عميق بلا مشتتات</span>
           </div>
           <p id="lblZenActiveSub" class="text-xs sm:text-sm text-slate-300 mt-1">تم إخفاء المؤشرات الثانوية لتقليل الحمل البصري. ركّز فقط على مهمتك الحالية ومؤقت التركيز.</p>
@@ -269,7 +287,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
       <div class="app-card bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] rounded-2xl p-3.5 flex items-center justify-between shadow-sm">
         <div>
-          <p id="lblKpiCompleted" class="text-xs font-bold text-slate-500 dark:text-slate-400">إنجاز المهام</p>
+          <p id="lblKpiCompleted" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">إنجاز المهام</p>
           <p id="valKpiCompleted" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">0/0 (0%)</p>
         </div>
         <div class="w-10 h-10 rounded-2xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-extrabold text-xs border border-blue-500/20" id="ringKpiPercent">0%</div>
@@ -277,7 +295,7 @@
 
       <div class="app-card bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] rounded-2xl p-3.5 flex items-center justify-between shadow-sm">
         <div>
-          <p id="lblKpiTracked" class="text-xs font-bold text-slate-500 dark:text-slate-400">وقت التركيز الفعلي</p>
+          <p id="lblKpiTracked" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">وقت التركيز الفعلي</p>
           <p id="valKpiTracked" class="text-base sm:text-lg font-extrabold font-mono text-blue-600 dark:text-blue-400 mt-0.5">00:00:00</p>
         </div>
         <span class="text-xl">⏱️</span>
@@ -285,7 +303,7 @@
 
       <div onclick="switchMainView('gtd')" class="app-card cursor-pointer bg-white dark:bg-[#0e1525] hover:border-blue-500/50 border border-slate-200/90 dark:border-[#1e293b] rounded-2xl p-3.5 flex items-center justify-between shadow-sm transition">
         <div>
-          <p id="lblKpiGtdInbox" class="text-xs font-bold text-slate-500 dark:text-slate-400">صندوق تفريغ العقل</p>
+          <p id="lblKpiGtdInbox" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">صندوق تفريغ العقل</p>
           <p id="valKpiGtdInbox" class="text-base sm:text-lg font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0 أفكار</p>
         </div>
         <span class="text-xl">🧠</span>
@@ -293,7 +311,7 @@
 
       <div onclick="switchMainView('matrix')" class="app-card cursor-pointer bg-white dark:bg-[#0e1525] hover:border-blue-500/50 border border-slate-200/90 dark:border-[#1e293b] rounded-2xl p-3.5 flex items-center justify-between shadow-sm transition">
         <div>
-          <p id="lblKpiQ1" class="text-xs font-bold text-slate-500 dark:text-slate-400">هام وعاجل (أنجز فوراً)</p>
+          <p id="lblKpiQ1" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">هام وعاجل (أنجز فوراً)</p>
           <p id="valKpiQ1" class="text-base sm:text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0 مهام</p>
         </div>
         <span class="text-xl">🔥</span>
@@ -301,7 +319,7 @@
 
       <div onclick="switchMainView('habits')" class="app-card cursor-pointer bg-white dark:bg-[#0e1525] hover:border-blue-500/50 border border-slate-200/90 dark:border-[#1e293b] rounded-2xl p-3.5 flex items-center justify-between shadow-sm transition">
         <div>
-          <p id="lblKpiHabits" class="text-xs font-bold text-slate-500 dark:text-slate-400">عادات اليوم المكتملة</p>
+          <p id="lblKpiHabits" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">عادات اليوم المكتملة</p>
           <p id="valKpiHabits" class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0/0</p>
         </div>
         <span class="text-xl">🌱</span>
@@ -309,7 +327,7 @@
 
       <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-blue-600/15 to-blue-800/10 border border-blue-500/25 rounded-2xl p-2.5 flex flex-col justify-center">
         <form id="quickCaptureForm" onsubmit="handleQuickBrainDump(event)" class="flex items-center gap-1.5">
-          <input type="text" id="inputQuickBrainDump" dir="auto" placeholder="التقاط ذكي لصندوق الوارد (غداً 10:00 !1)..." class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] focus:outline-none focus:border-blue-500" />
+          <input type="text" id="inputQuickBrainDump" dir="auto" placeholder="التقاط ذكي لصندوق الوارد (غداً 10:00 !1)..." class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] focus:outline-none focus:border-blue-500" />
           <button type="submit" id="btnQuickBrainDumpSubmit" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-extrabold shrink-0 transition shadow-sm">+</button>
         </form>
       </div>
@@ -366,7 +384,7 @@
                   </div>
                   <button type="submit" id="btnInlineAddSubmit" class="sm:col-span-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm py-2 px-3 rounded-xl transition shadow-md shadow-blue-600/20">+ إضافة</button>
                 </div>
-                <div id="smartInputPreviewChips" class="hidden flex-wrap items-center gap-1.5 text-[11px]"></div>
+                <div id="smartInputPreviewChips" class="hidden flex-wrap items-center gap-1.5 text-xs"></div>
               </form>
 
               <!-- Smart Horizon + Project + Priority + Search Filters -->
@@ -412,7 +430,7 @@
                 </div>
                 <span id="lblCurrentClock" class="font-mono text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">--:--</span>
               </div>
-              <div id="timelineSummaryBar" class="mt-3 flex flex-wrap items-center gap-2 text-[11px]"></div>
+              <div id="timelineSummaryBar" class="mt-3 flex flex-wrap items-center gap-2 text-xs"></div>
               <div id="timelineContainer" class="mt-4 space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
 
@@ -613,7 +631,7 @@
                 <span class="w-9 h-9 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold">🤝</span>
                 <div>
                   <h3 id="lblQ3Title" class="font-extrabold text-base text-amber-600 dark:text-amber-400">3. عاجل وغير هام — فوّض أو قلّل</h3>
-                  <p id="lblQ3Sub" class="text-xs text-slate-500 dark:text-slate-400">مقاطعات، اتصالات روتينية</p>
+                  <p id="lblQ3Sub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">مقاطعات، اتصالات روتينية</p>
                 </div>
               </div>
               <span id="countQ3" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-500">0</span>
@@ -627,12 +645,12 @@
                 <div class="flex items-center gap-2.5">
                   <span class="w-9 h-9 rounded-2xl bg-slate-500/15 text-slate-400 flex items-center justify-center font-bold">🗑️</span>
                   <div>
-                    <h3 id="lblQ4Title" class="font-extrabold text-base text-slate-600 dark:text-slate-300">4. غير هام وغير عاجل — احذف وتخلص</h3>
-                    <p id="lblQ4Sub" class="text-xs text-slate-500 dark:text-slate-400">مشتتات وأنشطة بلا عائد</p>
+                    <h3 id="lblQ4Title" class="font-extrabold text-base sm:text-lg text-slate-600 dark:text-slate-300">4. غير هام وغير عاجل — احذف وتخلص</h3>
+                    <p id="lblQ4Sub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">مشتتات وأنشطة بلا عائد</p>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" id="btnClearQ4" onclick="clearEliminateQuadrant()" class="text-xs px-3 py-1 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-bold">تنظيف المربع</button>
+                  <button type="button" id="btnClearQ4" onclick="clearEliminateQuadrant()" class="text-xs sm:text-sm px-3 py-1 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-bold">تنظيف المربع</button>
                   <span id="countQ4" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-500/15 text-slate-400">0</span>
                 </div>
               </div>
@@ -650,27 +668,27 @@
           <div class="flex flex-wrap items-center justify-between gap-5 pb-6 border-b border-slate-100 dark:border-[#1e293b]">
             <div class="space-y-1.5">
               <h2 id="lblHabitsMainHeading" class="font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white flex items-center gap-2.5">🌱 العادات</h2>
-              <p id="lblHabitsMainSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">تتبع عاداتك اليومية بتواريخ حقيقية (العادات المصغرة • تكديس العادات • تصميم البيئة • التحول في الهوية)</p>
+              <p id="lblHabitsMainSub" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">تتبع عاداتك اليومية بتواريخ حقيقية (العادات المصغرة • تكديس العادات • تصميم البيئة • التحول في الهوية)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#131c31] p-1 rounded-2xl">
-                <button type="button" id="filterHabitAll" onclick="setHabitTypeFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white">الكل</button>
-                <button type="button" id="filterHabitBuild" onclick="setHabitTypeFilter('build')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400">🌱 إيجابية</button>
-                <button type="button" id="filterHabitBreak" onclick="setHabitTypeFilter('break')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400">🛡️ تخلص من سلبية</button>
+                <button type="button" id="filterHabitAll" onclick="setHabitTypeFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white">الكل</button>
+                <button type="button" id="filterHabitBuild" onclick="setHabitTypeFilter('build')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400">🌱 إيجابية</button>
+                <button type="button" id="filterHabitBreak" onclick="setHabitTypeFilter('break')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400">🛡️ تخلص من سلبية</button>
               </div>
-              <button type="button" id="btnToggleTechGuide" onclick="toggleHabitTechniquesGuide()" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold bg-slate-100 dark:bg-[#131c31] text-blue-600 dark:text-blue-300 border border-blue-500/25">📊 <span id="lblBtnTechGuide">دليل الأسلوب الأمثل</span></button>
-              <button type="button" id="btnOpenHabitStudio" onclick="scrollToHabitBuilderStudio()" class="px-4 py-2 rounded-2xl text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-md">+ <span id="lblBtnDesignNewHabit">تصميم عادة جديدة</span></button>
-              <button type="button" id="btnOpenUrgeShield" onclick="openUrgeShieldModal()" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow-md">🛡️ <span id="lblBtnUrgeShield">درع مقاومة العادة (90ث)</span></button>
+              <button type="button" id="btnToggleTechGuide" onclick="toggleHabitTechniquesGuide()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-100 dark:bg-[#131c31] text-blue-600 dark:text-blue-300 border border-blue-500/25">📊 <span id="lblBtnTechGuide">دليل الأسلوب الأمثل</span></button>
+              <button type="button" id="btnOpenHabitStudio" onclick="scrollToHabitBuilderStudio()" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-md">+ <span id="lblBtnDesignNewHabit">تصميم عادة جديدة</span></button>
+              <button type="button" id="btnOpenUrgeShield" onclick="openUrgeShieldModal()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow-md">🛡️ <span id="lblBtnUrgeShield">درع مقاومة العادة (90ث)</span></button>
             </div>
           </div>
 
           <div id="habitTechniquesGuideBox" class="hidden mt-6 mb-2 bg-slate-50/90 dark:bg-[#131c31]/90 border border-blue-500/25 rounded-3xl p-5 shadow-inner">
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/70 dark:border-[#1e293b]">
-              <h3 id="lblTechTableHeading" class="font-extrabold text-base text-slate-900 dark:text-white">🧭 مصفوفة اختيار الأسلوب العلمي</h3>
-              <button type="button" id="btnHideTechGuide" onclick="toggleHabitTechniquesGuide()" class="text-xs font-bold text-slate-500 px-3 py-1 rounded-xl bg-white dark:bg-[#0e1525]">إخفاء ▲</button>
+              <h3 id="lblTechTableHeading" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">🧭 مصفوفة اختيار الأسلوب العلمي</h3>
+              <button type="button" id="btnHideTechGuide" onclick="toggleHabitTechniquesGuide()" class="text-xs sm:text-sm font-bold text-slate-500 px-3 py-1 rounded-xl bg-white dark:bg-[#0e1525]">إخفاء ▲</button>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-start text-xs sm:text-sm border-collapse">
+              <table class="w-full text-start text-sm border-collapse">
                 <thead>
                   <tr class="border-b border-slate-200 dark:border-[#1e293b] text-blue-600 dark:text-blue-400">
                     <th id="thTechName" class="py-3 px-4 font-extrabold w-1/4">الأسلوب</th>
@@ -691,11 +709,11 @@
           <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-[#1e293b]">
             <div>
               <h3 id="lblHabitStudioHeading" class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">🛠️ استوديو تصميم العادات</h3>
-              <p id="lblHabitStudioSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">صمّم عادتك الجديدة بخطوات مريحة أو اختر من القوالب الذكية الجاهزة</p>
+              <p id="lblHabitStudioSub" class="text-sm text-slate-500 dark:text-slate-400">صمّم عادتك الجديدة بخطوات مريحة أو اختر من القوالب الذكية الجاهزة</p>
             </div>
             <div class="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-[#131c31] rounded-2xl">
-              <button type="button" id="tabHabitModeBuild" onclick="setHabitWizardMode('build')" class="py-2 px-4 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow">🌱 <span id="lblTabBuildPos">1. بناء عادة إيجابية</span></button>
-              <button type="button" id="tabHabitModeBreak" onclick="setHabitWizardMode('break')" class="py-2 px-4 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300">🛡️ <span id="lblTabBreakNeg">2. التخلص من عادة سلبية</span></button>
+              <button type="button" id="tabHabitModeBuild" onclick="setHabitWizardMode('build')" class="py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow">🌱 <span id="lblTabBuildPos">1. بناء عادة إيجابية</span></button>
+              <button type="button" id="tabHabitModeBreak" onclick="setHabitWizardMode('break')" class="py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300">🛡️ <span id="lblTabBreakNeg">2. التخلص من عادة سلبية</span></button>
             </div>
           </div>
 
@@ -703,21 +721,21 @@
             <input type="hidden" id="editingPosHabitId" value="" />
             <div class="p-4 rounded-2xl bg-blue-600/10 border border-blue-500/25 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h4 id="lblPosFormulaTitle" class="text-sm font-extrabold text-blue-600 dark:text-blue-400">🔗 معادلة الدمج الذهبية (التكديس + التصغير + البيئة + الهوية)</h4>
-                <p id="lblPosFormulaDesc" class="text-xs text-slate-600 dark:text-slate-300 mt-1">"بصفتي [هويتي]، بعد أن أقوم بـ [روتيني الحالي]، سأقوم بـ [العادة المصغرة] في بيئة مهيأة."</p>
+                <h4 id="lblPosFormulaTitle" class="text-sm sm:text-base font-extrabold text-blue-600 dark:text-blue-400">🔗 معادلة الدمج الذهبية (التكديس + التصغير + البيئة + الهوية)</h4>
+                <p id="lblPosFormulaDesc" class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">"بصفتي [هويتي]، بعد أن أقوم بـ [روتيني الحالي]، سأقوم بـ [العادة المصغرة] في بيئة مهيأة."</p>
               </div>
-              <button type="button" id="btnCancelEditPosHabit" onclick="cancelHabitEdit()" class="hidden px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">إلغاء التعديل</button>
+              <button type="button" id="btnCancelEditPosHabit" onclick="cancelHabitEdit()" class="hidden px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء التعديل</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div class="p-5 rounded-2xl bg-slate-50/80 dark:bg-[#131c31]/70 border border-slate-200/80 dark:border-[#1e293b] space-y-4">
                 <div class="flex items-center justify-between">
-                  <span id="lblStep1StackingTitle" class="text-sm font-extrabold text-blue-600 dark:text-blue-400">1️⃣ تكديس العادات</span>
+                  <span id="lblStep1StackingTitle" class="text-sm sm:text-base font-extrabold text-blue-600 dark:text-blue-400">1️⃣ تكديس العادات</span>
                   <span id="lblStep1StackingBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 font-bold">الربط بروتين ثابت</span>
                 </div>
                 <div>
-                  <label id="lblPosAnchor" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">بعد أن أقوم بـ (روتينك الحالي):</label>
-                  <input type="text" id="posAnchorInput" dir="auto" required placeholder="مثال: شرب قهوة الصباح / صلاة العشاء" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblPosAnchor" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">بعد أن أقوم بـ (روتينك الحالي):</label>
+                  <input type="text" id="posAnchorInput" dir="auto" required placeholder="مثال: شرب قهوة الصباح / صلاة العشاء" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipPosAnchor1" onclick="fillInput('posAnchorInput', state.lang === 'ar' ? 'شرب قهوة الصباح' : 'Drinking morning coffee')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">☕ قهوة الصباح</button>
                     <button type="button" id="chipPosAnchor2" onclick="fillInput('posAnchorInput', state.lang === 'ar' ? 'أداء الصلاة' : 'Finishing prayer')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">🕌 بعد الصلاة</button>
@@ -725,8 +743,8 @@
                   </div>
                 </div>
                 <div>
-                  <label id="lblPosNewHabit" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">سوف أقوم بـ (العادة الإيجابية الجديدة):</label>
-                  <input type="text" id="posNewHabitInput" dir="auto" required placeholder="مثال: القراءة المركزة / المشي الرياضي" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblPosNewHabit" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">سوف أقوم بـ (العادة الإيجابية الجديدة):</label>
+                  <input type="text" id="posNewHabitInput" dir="auto" required placeholder="مثال: القراءة المركزة / المشي الرياضي" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipPosHabit1" onclick="fillInput('posNewHabitInput', state.lang === 'ar' ? 'قراءة كتاب مفيد' : 'Reading an insightful book')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">📖 قراءة كتاب</button>
                     <button type="button" id="chipPosHabit2" onclick="fillInput('posNewHabitInput', state.lang === 'ar' ? 'المشي الرياضي' : 'Brisk walk or workout')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">🏃 المشي الرياضي</button>
@@ -737,12 +755,12 @@
 
               <div class="p-5 rounded-2xl bg-slate-50/80 dark:bg-[#131c31]/70 border border-slate-200/80 dark:border-[#1e293b] space-y-4">
                 <div class="flex items-center justify-between">
-                  <span id="lblStep2TinyTitle" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">2️⃣ تصغير العادة والهوية</span>
+                  <span id="lblStep2TinyTitle" class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400">2️⃣ تصغير العادة والهوية</span>
                   <span id="lblStep2TinyBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold">ضد التسويف</span>
                 </div>
                 <div>
-                  <label id="lblPosTiny" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">النسخة المصغرة جداً (أقل من دقيقتين):</label>
-                  <input type="text" id="posLaw3Easy" dir="auto" required placeholder="مثال: سأقرأ صفحة واحدة فقط (دقيقتين)" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblPosTiny" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">النسخة المصغرة جداً (أقل من دقيقتين):</label>
+                  <input type="text" id="posLaw3Easy" dir="auto" required placeholder="مثال: سأقرأ صفحة واحدة فقط (دقيقتين)" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipPosTiny1" onclick="fillInput('posLaw3Easy', state.lang === 'ar' ? 'فتح الكتاب وقراءة صفحة واحدة (دقيقتين)' : 'Read just 1 page (2 minutes)')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">⚡ دقيقتين قراءة</button>
                     <button type="button" id="chipPosTiny2" onclick="fillInput('posLaw3Easy', state.lang === 'ar' ? 'ارتداء الحذاء الرياضي والمشي دقيقتين' : 'Put on shoes & walk 2 mins')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">⚡ ارتداء حذاء الرياضة</button>
@@ -750,8 +768,8 @@
                   </div>
                 </div>
                 <div>
-                  <label id="lblPosIdentity" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">التحول في الهوية:</label>
-                  <input type="text" id="posIdentityInput" dir="auto" value="أنا شخص منجز يلتزم بعاداته اليومية بانتظام" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblPosIdentity" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">التحول في الهوية:</label>
+                  <input type="text" id="posIdentityInput" dir="auto" value="أنا شخص منجز يلتزم بعاداته اليومية بانتظام" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipPosId1" onclick="fillInput('posIdentityInput', state.lang === 'ar' ? 'أنا شخص قارئ ومثقف' : 'I am a lifelong reader')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">👤 قارئ ومثقف</button>
                     <button type="button" id="chipPosId2" onclick="fillInput('posIdentityInput', state.lang === 'ar' ? 'أنا شخص رياضي نشيط' : 'I am an active athlete')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">👤 شخص رياضي</button>
@@ -761,12 +779,12 @@
 
               <div class="p-5 rounded-2xl bg-slate-50/80 dark:bg-[#131c31]/70 border border-slate-200/80 dark:border-[#1e293b] space-y-4">
                 <div class="flex items-center justify-between">
-                  <span id="lblStep3EnvTitle" class="text-sm font-extrabold text-amber-600 dark:text-amber-400">3️⃣ تصميم البيئة والزمان</span>
+                  <span id="lblStep3EnvTitle" class="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400">3️⃣ تصميم البيئة والزمان</span>
                   <span id="lblStep3EnvBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 font-bold">تهيئة المكان</span>
                 </div>
                 <div>
-                  <label id="lblPosEnv" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">كيف ستهيئ المكان والزمان؟</label>
-                  <input type="text" id="posLaw1Obvious" dir="auto" required placeholder="مثال: وضع الكتاب مفتوحاً على المكتب الساعة 8 مساءً" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblPosEnv" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">كيف ستهيئ المكان والزمان؟</label>
+                  <input type="text" id="posLaw1Obvious" dir="auto" required placeholder="مثال: وضع الكتاب مفتوحاً على المكتب الساعة 8 مساءً" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipPosEnv1" onclick="fillInput('posLaw1Obvious', state.lang === 'ar' ? 'وضع الكتاب على المكتب الساعة 8 مساءً' : 'Book open on desk at 8:00 PM')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-300">💡 8 مساءً</button>
                     <button type="button" id="chipPosEnv2" onclick="fillInput('posLaw1Obvious', state.lang === 'ar' ? 'تجهيز الأدوات من الليل' : 'Prepare gear the night before')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-300">💡 تجهيز مسبق</button>
@@ -777,40 +795,40 @@
 
               <div class="p-5 rounded-2xl bg-slate-50/80 dark:bg-[#131c31]/70 border border-slate-200/80 dark:border-[#1e293b] space-y-4">
                 <div class="flex items-center justify-between">
-                  <span id="lblStep4RewardTitle" class="text-sm font-extrabold text-sky-600 dark:text-sky-400">4️⃣ الجاذبية والمكافأة الفورية</span>
+                  <span id="lblStep4RewardTitle" class="text-sm sm:text-base font-extrabold text-sky-600 dark:text-sky-400">4️⃣ الجاذبية والمكافأة الفورية</span>
                   <span id="lblStep4RewardBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-500 font-bold">تعزيز الدافع</span>
                 </div>
                 <div>
-                  <label id="lblPosAttractive" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">اربطها بشيء تحبه:</label>
-                  <input type="text" id="posLaw2Attractive" dir="auto" required placeholder="مثال: الاستماع لبودكاست مفضل أو مشروب دافئ" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblPosAttractive" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">اربطها بشيء تحبه:</label>
+                  <input type="text" id="posLaw2Attractive" dir="auto" required placeholder="مثال: الاستماع لبودكاست مفضل أو مشروب دافئ" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipPosAttr1" onclick="fillInput('posLaw2Attractive', state.lang === 'ar' ? 'الاستماع لبودكاست مفضل' : 'Favorite podcast')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300">🎧 بودكاست</button>
                     <button type="button" id="chipPosAttr2" onclick="fillInput('posLaw2Attractive', state.lang === 'ar' ? 'مشروبي المفضل' : 'Favorite drink')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300">☕ مشروب مفضل</button>
                   </div>
                 </div>
                 <div>
-                  <label id="lblPosSatisfying" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">المكافأة الفورية:</label>
-                  <input type="text" id="posLaw4Satisfying" dir="auto" value="تسجيل الإنجاز فوراً في متتبع السلسلة ومكافأة نفسي بـ 5 دقائق راحة" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblPosSatisfying" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">المكافأة الفورية:</label>
+                  <input type="text" id="posLaw4Satisfying" dir="auto" value="تسجيل الإنجاز فوراً في متتبع السلسلة ومكافأة نفسي بـ 5 دقائق راحة" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                 </div>
               </div>
             </div>
-            <button type="submit" id="btnSubmitPosHabit" class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-xl shadow-blue-600/25">+ حفظ وإطلاق العادة الإيجابية في يومي</button>
+            <button type="submit" id="btnSubmitPosHabit" class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-blue-600/25">+ حفظ وإطلاق العادة الإيجابية في يومي</button>
           </form>
 
           <form id="formBreakNegativeHabit" onsubmit="handleSaveNegativeHabit(event)" class="hidden mt-6 space-y-6">
             <input type="hidden" id="editingNegHabitId" value="" />
             <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h4 id="lblNegFormulaTitle" class="text-sm font-extrabold text-rose-600 dark:text-rose-400">🛡️ هندسة البيئة العكسية لتفكيك العادة السلبية</h4>
-                <p id="lblNegFormulaDesc" class="text-xs text-slate-600 dark:text-slate-300 mt-1">اخفِ المُحفز من غرفتك، زد الاحتكاك، واستبدلها بعادة مصغرة صحية.</p>
+                <h4 id="lblNegFormulaTitle" class="text-sm sm:text-base font-extrabold text-rose-600 dark:text-rose-400">🛡️ هندسة البيئة العكسية لتفكيك العادة السلبية</h4>
+                <p id="lblNegFormulaDesc" class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">اخفِ المُحفز من غرفتك، زد الاحتكاك، واستبدلها بعادة مصغرة صحية.</p>
               </div>
-              <button type="button" id="btnCancelEditNegHabit" onclick="cancelHabitEdit()" class="hidden px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">إلغاء التعديل</button>
+              <button type="button" id="btnCancelEditNegHabit" onclick="cancelHabitEdit()" class="hidden px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء التعديل</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div class="p-5 rounded-2xl bg-slate-50/80 dark:bg-[#131c31]/70 border border-slate-200/80 dark:border-[#1e293b] space-y-4">
                 <div>
-                  <label id="lblNegHabitTitle" class="block text-xs font-bold mb-1.5">العادة السلبية التي أريد التخلص منها:</label>
-                  <input type="text" id="negHabitTitleInput" dir="auto" required placeholder="مثال: تضييع الوقت على الهاتف" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblNegHabitTitle" class="block text-sm font-bold mb-1.5">العادة السلبية التي أريد التخلص منها:</label>
+                  <input type="text" id="negHabitTitleInput" dir="auto" required placeholder="مثال: تضييع الوقت على الهاتف" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipNegTitle1" onclick="fillInput('negHabitTitleInput', state.lang === 'ar' ? 'تضييع الوقت على الهاتف' : 'Phone doomscrolling')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">📱 إدمان الهاتف</button>
                     <button type="button" id="chipNegTitle2" onclick="fillInput('negHabitTitleInput', state.lang === 'ar' ? 'تناول السكريات ليلاً' : 'Late-night sugar')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">🍩 الحلويات</button>
@@ -818,8 +836,8 @@
                   </div>
                 </div>
                 <div>
-                  <label id="lblNegReplacement" class="block text-xs font-bold mb-1.5">العادة المصغرة البديلة:</label>
-                  <input type="text" id="negReplacementInput" dir="auto" required placeholder="مثال: شرب كوب ماء والتنفس العميق" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblNegReplacement" class="block text-sm font-bold mb-1.5">العادة المصغرة البديلة:</label>
+                  <input type="text" id="negReplacementInput" dir="auto" required placeholder="مثال: شرب كوب ماء والتنفس العميق" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipNegRep1" onclick="fillInput('negReplacementInput', state.lang === 'ar' ? 'شرب كوب ماء و5 أنفاس عميقة' : 'Water & 5 deep breaths')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">💧 ماء وتنفس</button>
                     <button type="button" id="chipNegRep2" onclick="fillInput('negReplacementInput', state.lang === 'ar' ? 'تناول فاكهة طازجة' : 'Fresh fruit')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b]">🍎 بديل صحي</button>
@@ -828,24 +846,24 @@
               </div>
               <div class="p-5 rounded-2xl bg-slate-50/80 dark:bg-[#131c31]/70 border border-slate-200/80 dark:border-[#1e293b] space-y-4">
                 <div>
-                  <label id="lblNegInvisible" class="block text-xs font-extrabold text-rose-500 mb-1.5">1️⃣ إخفاء المُحفز:</label>
-                  <input type="text" id="negLaw1Invisible" dir="auto" required placeholder="مثال: ترك الهاتف في غرفة أخرى" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblNegInvisible" class="block text-sm font-extrabold text-rose-500 mb-1.5">1️⃣ إخفاء المُحفز:</label>
+                  <input type="text" id="negLaw1Invisible" dir="auto" required placeholder="مثال: ترك الهاتف في غرفة أخرى" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipNegInv1" onclick="fillInput('negLaw1Invisible', state.lang === 'ar' ? 'ترك الهاتف في غرفة أخرى' : 'Leave phone in another room')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-500">📵 إبعاد الهاتف</button>
                     <button type="button" id="chipNegInv2" onclick="fillInput('negLaw1Invisible', state.lang === 'ar' ? 'عدم وضع الحلويات أمام عيني' : 'Keep sweets out of sight')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-500">🚫 إخفاء الحلويات</button>
                   </div>
                 </div>
                 <div>
-                  <label id="lblNegFriction" class="block text-xs font-extrabold text-amber-500 mb-1.5">2️⃣ زيادة الاحتكاك:</label>
-                  <input type="text" id="negLaw3Difficult" dir="auto" required placeholder="مثال: حذف التطبيقات المشتتة" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblNegFriction" class="block text-sm font-extrabold text-amber-500 mb-1.5">2️⃣ زيادة الاحتكاك:</label>
+                  <input type="text" id="negLaw3Difficult" dir="auto" required placeholder="مثال: حذف التطبيقات المشتتة" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipNegDiff1" onclick="fillInput('negLaw3Difficult', state.lang === 'ar' ? 'حذف التطبيقات واستخدام كلمة مرور معقدة' : 'Delete apps & require password')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500">🔐 حذف التطبيقات</button>
                     <button type="button" id="chipNegDiff2" onclick="fillInput('negLaw3Difficult', state.lang === 'ar' ? 'فصل الجهاز ووضعه بالخزانة' : 'Unplug & store device')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500">🔌 فصل الجهاز</button>
                   </div>
                 </div>
                 <div>
-                  <label id="lblNegAccountability" class="block text-xs font-extrabold text-blue-500 mb-1.5">3️⃣ شريك المحاسبة:</label>
-                  <input type="text" id="negLaw4Unsatisfying" dir="auto" required placeholder="مثال: شريك محاسبة يومي" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
+                  <label id="lblNegAccountability" class="block text-sm font-extrabold text-blue-500 mb-1.5">3️⃣ شريك المحاسبة:</label>
+                  <input type="text" id="negLaw4Unsatisfying" dir="auto" required placeholder="مثال: شريك محاسبة يومي" class="bidi-aware w-full bg-white dark:bg-[#070b14] text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" id="chipNegAcc1" onclick="fillInput('negLaw4Unsatisfying', state.lang === 'ar' ? 'شريك محاسبة + التزام فوري' : 'Accountability partner')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-500">🤝 شريك محاسبة</button>
                     <button type="button" id="chipNegAcc2" onclick="fillInput('negLaw4Unsatisfying', state.lang === 'ar' ? '25 عدة ضغط عند التراجع' : '25 pushups rule')" class="habit-chip text-xs px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-500">💪 التزام بدني</button>
@@ -853,7 +871,7 @@
                 </div>
               </div>
             </div>
-            <button type="submit" id="btnSubmitNegHabit" class="w-full py-3.5 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm shadow-xl">+ تفعيل خطة التخلص من العادة السلبية</button>
+            <button type="submit" id="btnSubmitNegHabit" class="w-full py-3.5 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base shadow-xl">+ تفعيل خطة التخلص من العادة السلبية</button>
           </form>
         </div>
       </section>
@@ -865,9 +883,9 @@
         <div class="bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] rounded-3xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 id="lblAnalyticsHeroTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">📊 لوحة التحليلات ومؤشرات الأداء</h2>
-            <p id="lblAnalyticsHeroSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">تتبع ساعات تركيزك الفعلية، اتساق العادات على مدار 28 يوماً، وتوازن مصفوفة الأولويات.</p>
+            <p id="lblAnalyticsHeroSub" class="text-sm text-slate-500 dark:text-slate-400 mt-1">تتبع ساعات تركيزك الفعلية، اتساق العادات على مدار 28 يوماً، وتوازن مصفوفة الأولويات.</p>
           </div>
-          <button type="button" onclick="MunjizPro.openDailyShutdownModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md">🌙 <span id="lblAnalyticsShutdownBtn">طقوس إغلاق اليوم</span></button>
+          <button type="button" onclick="MunjizPro.openDailyShutdownModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-md">🌙 <span id="lblAnalyticsShutdownBtn">طقوس إغلاق اليوم</span></button>
         </div>
         <div id="analyticsContentContainer" class="space-y-6"></div>
       </section>
@@ -899,15 +917,15 @@
 
         <div id="timerCoreAlwaysVisible" class="space-y-3.5">
           <div>
-            <label for="selectActiveTimerTask" id="lblSelectActiveTask" class="block text-xs font-bold text-slate-300 mb-1">المهمة قيد التركيز الآن:</label>
+            <label for="selectActiveTimerTask" id="lblSelectActiveTask" class="block text-xs sm:text-sm font-bold text-slate-300 mb-1">المهمة قيد التركيز الآن:</label>
             <select id="selectActiveTimerTask" onchange="handleSelectActiveTask(this.value)" class="black-focus-select w-full text-xs sm:text-sm font-bold px-3 py-2 rounded-2xl border focus:outline-none focus:border-blue-500 cursor-pointer"></select>
           </div>
 
           <div class="relative py-5 px-4 rounded-2xl bg-[#04070e] text-white text-center border border-blue-500/25 shadow-inner overflow-hidden">
             <div class="breathe-circle absolute -top-10 -right-10 w-36 h-36 rounded-full bg-blue-600/15 pointer-events-none"></div>
             <div class="breathe-circle absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-sky-500/10 pointer-events-none"></div>
-            <p id="lblActiveTaskBadgeInTimer" class="bidi-aware text-xs font-bold text-blue-400 px-2 truncate">اختر مهمة للبدء</p>
-            <div id="pomodoroPhaseBadge" class="hidden mt-1 text-[11px] font-extrabold text-amber-400"></div>
+            <p id="lblActiveTaskBadgeInTimer" class="bidi-aware text-sm font-bold text-blue-400 px-2 truncate">اختر مهمة للبدء</p>
+            <div id="pomodoroPhaseBadge" class="hidden mt-1 text-xs font-extrabold text-amber-400"></div>
             <div id="timerDigitalDisplay" class="font-mono text-5xl font-extrabold tracking-wider my-2.5 text-white select-all">45:00</div>
             <div class="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden mb-2.5">
               <div id="timerProgressFill" class="h-full bg-blue-500 transition-all duration-300" style="width:0%"></div>
@@ -936,13 +954,13 @@
         </div>
 
         <div id="timerCollapsibleBody" class="space-y-3.5">
-          <button type="button" id="btnWidgetCompleteTask" onclick="completeActiveTaskFromWidget()" class="w-full py-2 px-4 rounded-2xl font-extrabold text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition flex items-center justify-center gap-2">
+          <button type="button" id="btnWidgetCompleteTask" onclick="completeActiveTaskFromWidget()" class="w-full py-2 px-4 rounded-2xl font-extrabold text-xs sm:text-sm bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition flex items-center justify-center gap-2">
             <span>✓</span><span id="lblWidgetMarkDone">إتمام المهمة الحالية</span>
           </button>
           <div class="border-t border-slate-800 pt-3">
             <div class="flex items-center justify-between mb-2">
-              <span id="lblWidgetSubtasks" class="text-xs font-extrabold text-slate-300">الخطوات الفرعية للمهمة</span>
-              <span id="widgetSubtaskProgressText" class="text-xs font-extrabold text-blue-400">0/0</span>
+              <span id="lblWidgetSubtasks" class="text-xs sm:text-sm font-extrabold text-slate-300">الخطوات الفرعية للمهمة</span>
+              <span id="widgetSubtaskProgressText" class="text-xs sm:text-sm font-extrabold text-blue-400">0/0</span>
             </div>
             <div id="widgetSubtasksList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
           </div>
@@ -955,8 +973,8 @@
   <div id="persistentBlackDockHolder" class="fixed bottom-4 left-4 z-[90] max-w-[96vw]">
     <div id="persistentBlackDock" class="black-focus-widget rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-2xl border border-blue-500/45 select-none">
       <div class="flex items-center gap-1 bg-[#111827] p-1 rounded-xl border border-slate-800 shrink-0">
-        <button type="button" id="dockBtnCountdown" onclick="setTimerMode('countdown')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white transition">تنازلي</button>
-        <button type="button" id="dockBtnStopwatch" onclick="setTimerMode('stopwatch')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">إيقاف</button>
+        <button type="button" id="dockBtnCountdown" onclick="setTimerMode('countdown')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition">تنازلي</button>
+        <button type="button" id="dockBtnStopwatch" onclick="setTimerMode('stopwatch')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">إيقاف</button>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
@@ -981,7 +999,7 @@
         <h3 id="modalTaskHeader" class="font-extrabold text-lg text-slate-900 dark:text-white">تفاصيل المهمة</h3>
         <button type="button" onclick="closeTaskModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 flex items-center justify-center font-bold">✕</button>
       </div>
-      <form id="taskModalForm" onsubmit="handleTaskModalSave(event)" class="mt-4 space-y-3.5 text-xs">
+      <form id="taskModalForm" onsubmit="handleTaskModalSave(event)" class="mt-4 space-y-3.5 text-sm">
         <input type="hidden" id="modalEditingTaskId" />
         <div>
           <label id="lblModalTaskTitle" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">عنوان المهمة *</label>
@@ -1129,7 +1147,7 @@
         <h3 id="lblProjModalHeader" class="font-extrabold text-lg text-slate-900 dark:text-white">📁 تفاصيل المشروع</h3>
         <button type="button" onclick="MunjizPro.closeProjectModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✕</button>
       </div>
-      <form onsubmit="MunjizPro.handleProjectModalSave(event)" class="mt-4 space-y-3.5 text-xs">
+      <form onsubmit="MunjizPro.handleProjectModalSave(event)" class="mt-4 space-y-3.5 text-sm">
         <input type="hidden" id="modalEditingProjectId" />
         <div>
           <label id="lblProjModalTitle" class="block font-bold mb-1">اسم المشروع *</label>
@@ -1191,7 +1209,7 @@
         <h3 id="lblGoalModalHeader" class="font-extrabold text-lg text-slate-900 dark:text-white">🏆 تفاصيل الهدف (OKR)</h3>
         <button type="button" onclick="MunjizPro.closeGoalModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✕</button>
       </div>
-      <form onsubmit="MunjizPro.handleGoalModalSave(event)" class="mt-4 space-y-3.5 text-xs">
+      <form onsubmit="MunjizPro.handleGoalModalSave(event)" class="mt-4 space-y-3.5 text-sm">
         <input type="hidden" id="modalEditingGoalId" />
         <div>
           <label id="lblGoalModalTitle" class="block font-bold mb-1">عنوان الهدف *</label>
@@ -1241,7 +1259,7 @@
           </div>
           <div id="modalDraftKRsList" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
         </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#1e293b]">
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#1e293b] text-sm">
           <button type="button" onclick="MunjizPro.closeGoalModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#131c31] font-bold">إلغاء</button>
           <button type="submit" class="px-6 py-2 rounded-xl bg-blue-600 text-white font-extrabold">حفظ الهدف</button>
         </div>
@@ -1253,18 +1271,18 @@
   <div id="dailyShutdownModalOverlay" class="fixed inset-0 z-50 bg-black/70 glass-panel hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-[#0e1525] border border-indigo-500/35 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#1e293b]">
-        <h3 id="lblShutdownTitle" class="font-extrabold text-lg text-slate-900 dark:text-white">🌙 طقوس إغلاق اليوم والتخطيط للغد</h3>
+        <h3 id="lblShutdownTitle" class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">🌙 طقوس إغلاق اليوم والتخطيط للغد</h3>
         <button type="button" onclick="MunjizPro.closeDailyShutdownModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✕</button>
       </div>
       <div id="shutdownStatsSummary" class="grid grid-cols-3 gap-3"></div>
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300">مهام غير مكتملة اليوم:</span>
-          <button type="button" onclick="MunjizPro.rolloverAllUnfinishedToTomorrow()" class="text-xs px-3 py-1 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 font-extrabold hover:bg-blue-600 hover:text-white transition">ترحيل الكل للغد ⏭</button>
+          <span class="text-sm font-extrabold text-slate-600 dark:text-slate-300">مهام غير مكتملة اليوم:</span>
+          <button type="button" onclick="MunjizPro.rolloverAllUnfinishedToTomorrow()" class="text-xs sm:text-sm px-3 py-1 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 font-extrabold hover:bg-blue-600 hover:text-white transition">ترحيل الكل للغد ⏭</button>
         </div>
         <div id="shutdownUnfinishedList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
         <div>
           <label class="block font-bold mb-1">مستوى الطاقة اليوم (1-5):</label>
           <select id="selectShutdownEnergy" class="w-full bg-slate-50 dark:bg-[#131c31] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]">
@@ -1281,8 +1299,8 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="MunjizPro.closeDailyShutdownModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#131c31]">إغلاق</button>
-        <button type="button" onclick="MunjizPro.saveDailyShutdown()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md">✓ حفظ وإغلاق اليوم</button>
+        <button type="button" onclick="MunjizPro.closeDailyShutdownModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-[#131c31]">إغلاق</button>
+        <button type="button" onclick="MunjizPro.saveDailyShutdown()" class="px-5 py-2 rounded-xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md">✓ حفظ وإغلاق اليوم</button>
       </div>
     </div>
   </div>
@@ -1292,7 +1310,7 @@
     <div class="bg-white dark:bg-[#0e1525] border border-blue-500/40 rounded-3xl max-w-xl w-full p-4 shadow-2xl space-y-3">
       <div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-[#131c31] border border-slate-200 dark:border-[#1e293b]">
         <span>⌘</span>
-        <input type="text" id="inputCommandPalette" dir="auto" oninput="MunjizPro.renderCommandPaletteResults(this.value)" placeholder="ابحث عن مهمة، مشروع، أمر، أو اكتب مهمة ذكية مباشرة..." class="bidi-aware w-full bg-transparent text-sm focus:outline-none" />
+        <input type="text" id="inputCommandPalette" dir="auto" oninput="MunjizPro.renderCommandPaletteResults(this.value)" placeholder="ابحث عن مهمة، مشروع، أمر، أو اكتب مهمة ذكية مباشرة..." class="bidi-aware w-full bg-transparent text-sm sm:text-base focus:outline-none" />
         <button type="button" onclick="MunjizPro.closeCommandPalette()" class="text-xs px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-500">ESC</button>
       </div>
       <div id="commandPaletteList" class="max-h-80 overflow-y-auto space-y-1"></div>
@@ -1303,21 +1321,21 @@
   <div id="urgeShieldModalOverlay" class="fixed inset-0 z-50 bg-black/70 glass-panel hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-[#0e1525] border-2 border-rose-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center">
       <div class="w-16 h-16 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center text-3xl mx-auto breathe-circle">🛡️</div>
-      <h3 id="lblUrgeModalTitle" class="font-extrabold text-lg text-slate-900 dark:text-white mt-3">درع إيقاف الرغبة المُلحة</h3>
-      <p id="lblUrgeModalSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">أغلب الرغبات تتلاشى إذا انتظرت 90 ثانية وغيرت بيئتك المحيطة.</p>
+      <h3 id="lblUrgeModalTitle" class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white mt-3">درع إيقاف الرغبة المُلحة</h3>
+      <p id="lblUrgeModalSub" class="text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">أغلب الرغبات تتلاشى إذا انتظرت 90 ثانية وغيرت بيئتك المحيطة.</p>
       <div class="my-4 p-5 rounded-2xl bg-[#050811] text-white border border-blue-500/20">
         <div id="urgeCountdownText" class="font-mono text-4xl font-extrabold text-blue-400">01:30</div>
-        <p id="urgeBreathingPrompt" class="text-xs text-slate-300 mt-1.5">شهيق عميق (4 ثوانٍ)... احبس... زفير بطيء...</p>
+        <p id="urgeBreathingPrompt" class="text-xs sm:text-sm text-slate-300 mt-1.5">شهيق عميق (4 ثوانٍ)... احبس... زفير بطيء...</p>
       </div>
-      <div class="text-start bg-slate-50 dark:bg-[#131c31] p-4 rounded-2xl border border-slate-200 dark:border-[#1e293b] text-xs space-y-1.5 mb-5">
+      <div class="text-start bg-slate-50 dark:bg-[#131c31] p-4 rounded-2xl border border-slate-200 dark:border-[#1e293b] text-sm space-y-2 mb-5 leading-relaxed">
         <p id="lblUrgeTipHeader" class="font-extrabold text-rose-500">تذكّر هندسة البيئة والهوية الآن:</p>
         <p id="lblUrgeTip1">1. 🏡 غيّر مكانك الآن وأبعد المُحفز عن عينيك.</p>
         <p id="lblUrgeTip2">2. 🔬 نفّذ البديل الصحي المصغر لدقيقتين.</p>
         <p id="lblUrgeTip3">3. 👤 أنت شخص متحكم في قراراته.</p>
       </div>
       <div class="flex items-center gap-2.5">
-        <button type="button" id="btnUrgeWin" onclick="closeUrgeShieldModal(true)" class="flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs">💪 تغلبت على الرغبة (+1 انتصار)</button>
-        <button type="button" id="btnUrgeClose" onclick="closeUrgeShieldModal(false)" class="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-[#131c31] text-slate-600 dark:text-slate-400 font-bold text-xs">إغلاق</button>
+        <button type="button" id="btnUrgeWin" onclick="closeUrgeShieldModal(true)" class="flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm">💪 تغلبت على الرغبة (+1 انتصار)</button>
+        <button type="button" id="btnUrgeClose" onclick="closeUrgeShieldModal(false)" class="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-[#131c31] text-slate-600 dark:text-slate-400 font-bold text-sm">إغلاق</button>
       </div>
     </div>
   </div>
@@ -1326,18 +1344,18 @@
   <div id="weeklyReviewModalOverlay" class="fixed inset-0 z-50 bg-black/65 glass-panel hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b] rounded-3xl max-w-lg w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-[#1e293b]">
-        <h3 id="lblWeeklyModalTitle" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">📋 المراجعة الأسبوعية الشاملة</h3>
+        <h3 id="lblWeeklyModalTitle" class="font-extrabold text-lg text-slate-900 dark:text-white">📋 المراجعة الأسبوعية الشاملة</h3>
         <button type="button" onclick="closeWeeklyReviewModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✕</button>
       </div>
-      <div class="mt-4 space-y-3 text-xs sm:text-sm">
-        <label class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer"><input type="checkbox" id="chkReview1" onchange="toggleWeeklyReviewStep(0, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep1">1. جمع الأفكار المبعثرة في صندوق الوارد.</span></label>
-        <label class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer"><input type="checkbox" id="chkReview2" onchange="toggleWeeklyReviewStep(1, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep2">2. تصفير صندوق الوارد بالكامل.</span></label>
-        <label class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer"><input type="checkbox" id="chkReview3" onchange="toggleWeeklyReviewStep(2, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep3">3. مراجعة قائمة الانتظار والمشاريع والأهداف.</span></label>
-        <label class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer"><input type="checkbox" id="chkReview4" onchange="toggleWeeklyReviewStep(3, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep4">4. مراجعة سلاسل العادات وتهيئة البيئة.</span></label>
+      <div class="mt-4 space-y-3 text-sm">
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer leading-relaxed"><input type="checkbox" id="chkReview1" onchange="toggleWeeklyReviewStep(0, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep1">1. جمع الأفكار المبعثرة في صندوق الوارد.</span></label>
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer leading-relaxed"><input type="checkbox" id="chkReview2" onchange="toggleWeeklyReviewStep(1, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep2">2. تصفير صندوق الوارد بالكامل.</span></label>
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer leading-relaxed"><input type="checkbox" id="chkReview3" onchange="toggleWeeklyReviewStep(2, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep3">3. مراجعة قائمة الانتظار والمشاريع والأهداف.</span></label>
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] cursor-pointer leading-relaxed"><input type="checkbox" id="chkReview4" onchange="toggleWeeklyReviewStep(3, this.checked)" class="mt-1 accent-blue-600 w-4 h-4" /><span id="lblReviewStep4">4. مراجعة سلاسل العادات وتهيئة البيئة.</span></label>
       </div>
       <div class="mt-5 flex items-center justify-between gap-2">
-        <span id="lblLastWeeklyReview" class="text-xs text-slate-400"></span>
-        <button type="button" id="btnCompleteWeeklyReview" onclick="completeWeeklyReview()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs">إتمام المراجعة الأسبوعية ✓</button>
+        <span id="lblLastWeeklyReview" class="text-xs sm:text-sm text-slate-400"></span>
+        <button type="button" id="btnCompleteWeeklyReview" onclick="completeWeeklyReview()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm">إتمام المراجعة الأسبوعية ✓</button>
       </div>
     </div>
   </div>
@@ -1346,22 +1364,22 @@
   <div id="driveModalOverlay" class="fixed inset-0 z-50 bg-black/65 glass-panel hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b] rounded-3xl max-w-xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-[#1e293b]">
-        <h3 id="lblSyncModalHeader" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">☁️ مركز المزامنة التلقائية الشامل</h3>
+        <h3 id="lblSyncModalHeader" class="font-extrabold text-lg text-slate-900 dark:text-white">☁️ مركز المزامنة التلقائية الشامل</h3>
         <button type="button" onclick="closeDriveModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✕</button>
       </div>
-      <div class="mt-4 space-y-4 text-xs">
-        <div id="driveModalStatusText" class="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25 text-blue-700 dark:text-blue-300 font-mono text-xs">الحالة: الحفظ التلقائي المحلي نشط</div>
+      <div class="mt-4 space-y-4 text-sm">
+        <div id="driveModalStatusText" class="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25 text-blue-700 dark:text-blue-300 font-mono text-xs sm:text-sm">الحالة: الحفظ التلقائي المحلي نشط</div>
 
         <div id="munjizGoogleSignInCard" class="p-4 rounded-2xl bg-gradient-to-r from-blue-600/10 via-indigo-600/10 to-emerald-600/10 border border-blue-500/30 space-y-3">
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-lg font-bold border border-slate-200 dark:border-slate-700">G</div>
               <div>
-                <div id="munjizModalAccountTitle" class="text-sm font-extrabold text-slate-900 dark:text-white">الدخول بحساب Google والمزامنة الفورية</div>
-                <div id="munjizModalAccountSub" class="text-xs text-slate-500 dark:text-slate-400">يستدعي أحدث نسخة احتياطية تلقائياً ويحفظ أي تعديل فوراً</div>
+                <div id="munjizModalAccountTitle" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">الدخول بحساب Google والمزامنة الفورية</div>
+                <div id="munjizModalAccountSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">يستدعي أحدث نسخة احتياطية تلقائياً ويحفظ أي تعديل فوراً</div>
               </div>
             </div>
-            <button type="button" id="btnModalGoogleSignIn" onclick="MunjizSync.quickGoogleSignInOrSync()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
+            <button type="button" id="btnModalGoogleSignIn" onclick="MunjizSync.quickGoogleSignInOrSync()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5">
               <span>🔐</span><span id="lblModalGoogleSignInBtn">تسجيل الدخول بحساب Google</span>
             </button>
           </div>
@@ -1370,38 +1388,38 @@
 
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200 dark:border-[#1e293b] space-y-3">
           <div class="flex items-center justify-between">
-            <h4 id="lblDiskSyncTitle" class="font-extrabold text-sm text-slate-900 dark:text-white">💾 1. المزامنة المباشرة مع القرص</h4>
-            <span id="badgeDiskSyncState" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">يعمل دائماً</span>
+            <h4 id="lblDiskSyncTitle" class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">💾 1. المزامنة المباشرة مع القرص</h4>
+            <span id="badgeDiskSyncState" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">يعمل دائماً</span>
           </div>
-          <p id="lblDiskSyncDesc" class="text-slate-600 dark:text-slate-300">اربط ملفاً على جهازك لحفظ كل تعديل تلقائياً داخل نفس الملف بدون اتصال:</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <p id="lblDiskSyncDesc" class="text-slate-600 dark:text-slate-300 leading-relaxed">اربط ملفاً على جهازك لحفظ كل تعديل تلقائياً داخل نفس الملف بدون اتصال:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm">
             <button type="button" id="btnLinkDiskAutoFile" onclick="MunjizSync.linkLocalDiskAutoSyncFile()" class="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold">🔗 ربط ملف قرص</button>
             <button type="button" id="btnSaveDiskCopyNow" onclick="exportBackupJsonFile()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">تصدير JSON</button>
             <button type="button" id="btnOpenDiskFileNow" onclick="MunjizSync.openBackupFromDiskPicker()" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">📂 استعادة ملف</button>
           </div>
           <div>
-            <label id="lblImportFileFallback" class="block font-bold text-slate-600 dark:text-slate-400 mb-1">أو استيراد ملف JSON مباشرة:</label>
-            <input type="file" id="inputImportJsonFile" accept=".json" onchange="importBackupJsonFile(event)" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-blue-500/10 file:text-blue-500" />
+            <label id="lblImportFileFallback" class="block font-bold text-slate-600 dark:text-slate-400 mb-1.5">أو استيراد ملف JSON مباشرة:</label>
+            <input type="file" id="inputImportJsonFile" accept=".json" onchange="importBackupJsonFile(event)" class="w-full text-xs sm:text-sm text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-blue-500/10 file:text-blue-500" />
           </div>
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200 dark:border-[#1e293b] space-y-3">
           <div class="flex items-center justify-between">
-            <h4 id="lblCloudSyncTitle" class="font-extrabold text-sm text-slate-900 dark:text-white">☁️ 2. خيارات المزامنة السحابية المتقدمة</h4>
+            <h4 id="lblCloudSyncTitle" class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">☁️ 2. خيارات المزامنة السحابية المتقدمة</h4>
             <label class="flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="chkAutoDriveSync" onchange="handleOAuthConfigChange()" checked class="accent-blue-600 w-4 h-4" />
-              <span id="lblAutoSyncToggle" class="font-bold text-[11px] text-blue-600 dark:text-blue-400">مزامنة تلقائية</span>
+              <span id="lblAutoSyncToggle" class="font-bold text-xs text-blue-600 dark:text-blue-400">مزامنة تلقائية</span>
             </label>
           </div>
-          <div id="oauthOriginWarningBox" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] space-y-1"></div>
+          <div id="oauthOriginWarningBox" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs sm:text-sm space-y-1 leading-relaxed"></div>
           <div>
             <label id="lblClientIdLabel" class="block font-bold mb-1">معرف العميل السحابي (Client ID):</label>
-            <input type="text" id="inputGoogleClientId" dir="ltr" onchange="handleOAuthConfigChange()" class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
+            <input type="text" id="inputGoogleClientId" dir="ltr" onchange="handleOAuthConfigChange()" class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-xs sm:text-sm" />
           </div>
           <div>
             <label id="lblDirectTokenLabel" class="block font-bold mb-1">رمز الوصول المباشر (صلاحيته ساعة واحدة لوضع file:// — على الموقع استخدم الدخول بحساب Google):</label>
             <div class="flex items-center gap-2">
-              <input type="password" id="inputDirectAccessToken" dir="ltr" placeholder="ya29.a0..." class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
+              <input type="password" id="inputDirectAccessToken" dir="ltr" placeholder="ya29.a0..." class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-xs sm:text-sm" />
               <button type="button" id="btnSaveDirectToken" onclick="MunjizSync.saveAndSyncDirectToken()" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-bold shrink-0">تفعيل</button>
             </div>
           </div>
@@ -1416,13 +1434,13 @@
         <div class="p-4 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/30 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 id="lblPerpetualSyncTitle" class="font-extrabold text-sm text-emerald-700 dark:text-emerald-300">♾️ 3. مزامنة دائمة 24/7 بدون انتهاء كل 60 دقيقة</h4>
-            <span id="badgePerpetualState" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">اختياري</span>
+            <span id="badgePerpetualState" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">اختياري</span>
           </div>
-          <p id="lblPerpetualSyncDesc" class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">متصفح Chrome ينهي جلسات OAuth كل 60 دقيقة لأسباب أمنية. للحصول على مزامنة أبدية مع Google Drive مجاناً دون إعادة تسجيل الدخول، انشر كود Google Apps Script على حسابك مرة واحدة والصق الرابط هنا:</p>
+          <p id="lblPerpetualSyncDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">متصفح Chrome ينهي جلسات OAuth كل 60 دقيقة لأسباب أمنية. للحصول على مزامنة أبدية مع Google Drive مجاناً دون إعادة تسجيل الدخول، انشر كود Google Apps Script على حسابك مرة واحدة والصق الرابط هنا:</p>
           <div class="space-y-2">
-            <input type="url" id="inputAppsScriptUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
+            <input type="url" id="inputAppsScriptUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-xs sm:text-sm" />
             <div class="flex items-center gap-2">
-              <input type="text" id="inputAppsScriptSecret" dir="ltr" placeholder="Munjiz Secret Key..." class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
+              <input type="text" id="inputAppsScriptSecret" dir="ltr" placeholder="Munjiz Secret Key..." class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-xs sm:text-sm" />
               <button type="button" id="btnGenAppsScriptSecret" onclick="generateAndFillPerpetualSecret()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold shrink-0">🔑 رمز سري</button>
             </div>
           </div>
@@ -1431,7 +1449,7 @@
             <button type="button" id="btnSavePerpetualSync" onclick="saveAndTestPerpetualSync()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">♾️ حفظ وتفعيل 24/7</button>
             <button type="button" id="btnToggleScriptSteps" onclick="togglePerpetualHelpBox()" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">📖 خطوات التفعيل (1 دقيقة)</button>
           </div>
-          <div id="perpetualHelpBox" class="hidden p-3 rounded-xl bg-white/80 dark:bg-[#070b14] border border-emerald-500/20 text-[11px] text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+          <div id="perpetualHelpBox" class="hidden p-3 rounded-xl bg-white/80 dark:bg-[#070b14] border border-emerald-500/20 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
             <p id="lblPerpStep1">1. اضغط <strong>🔑 رمز سري</strong> ثم <strong>📋 نسخ كود السكربت</strong>.</p>
             <p id="lblPerpStep2">2. افتح <a href="https://script.google.com" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 underline font-bold">script.google.com</a> واضغط <strong>New Project</strong> والصق الكود واحفظه.</p>
             <p id="lblPerpStep3">3. اختر <strong>Deploy ← New deployment ← Web app</strong>، واضبط <strong>Execute as: Me</strong> و<strong>Who has access: Anyone</strong>، ثم انسخ رابط <code>/exec</code> وضعه بالأعلى واضغط <strong>♾️ حفظ وتفعيل 24/7</strong>.</p>
@@ -1445,10 +1463,10 @@
   <div id="categoryModalOverlay" class="fixed inset-0 z-50 bg-black/65 glass-panel hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b] rounded-3xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-[#1e293b]">
-        <h3 id="lblCatModalHeader" class="font-extrabold text-base text-slate-900 dark:text-white">إضافة تصنيف مهام جديد</h3>
+        <h3 id="lblCatModalHeader" class="font-extrabold text-lg text-slate-900 dark:text-white">إضافة تصنيف مهام جديد</h3>
         <button type="button" onclick="closeAddCategoryModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✕</button>
       </div>
-      <form onsubmit="handleAddCategorySubmit(event)" class="mt-4 space-y-3.5 text-xs">
+      <form onsubmit="handleAddCategorySubmit(event)" class="mt-4 space-y-3.5 text-sm">
         <div>
           <label id="lblCatModalName" class="block font-bold mb-1">اسم التصنيف:</label>
           <input type="text" id="inputNewCategoryName" dir="auto" required placeholder="مثال: مشاريع حرة" class="bidi-aware w-full bg-slate-50 dark:bg-[#131c31] px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
@@ -1473,12 +1491,12 @@
           <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg">📲</div>
           <div>
             <h3 id="lblPwaModalTitle" class="font-extrabold text-base text-slate-900 dark:text-white">تثبيت مُنْجِز كتطبيق مستقل</h3>
-            <p id="lblPwaModalSub" class="text-xs text-slate-500">استخدم التطبيق بنافذة مستقلة بدون اتصال</p>
+            <p id="lblPwaModalSub" class="text-sm text-slate-500">استخدم التطبيق بنافذة مستقلة بدون اتصال</p>
           </div>
         </div>
         <button type="button" onclick="closePwaInstallModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✕</button>
       </div>
-      <div class="mt-4 space-y-4 text-xs">
+      <div class="mt-4 space-y-4 text-sm leading-relaxed">
         <div class="p-4 rounded-2xl bg-blue-600/10 border border-blue-500/25 space-y-2">
           <h4 id="lblPwaBox1Title" class="font-extrabold text-blue-600 dark:text-blue-400">🚀 1. فتح نافذة تطبيق مستقلة</h4>
           <p id="lblPwaBox1Desc" class="text-slate-600 dark:text-slate-300">يعمل حتى عند فتح الملف محلياً بدون خادم:</p>
@@ -1490,7 +1508,7 @@
         </div>
       </div>
       <div class="mt-5 flex justify-end">
-        <button type="button" id="btnPwaGotIt" onclick="closePwaInstallModal()" class="px-5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">حسناً</button>
+        <button type="button" id="btnPwaGotIt" onclick="closePwaInstallModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm">حسناً</button>
       </div>
     </div>
   </div>
@@ -2970,22 +2988,22 @@
       const items = state.tasks.filter((t) => t.gtdList === state.selectedGtdTab && (state.selectedGtdContextFilter === 'all' || t.gtdContext === state.selectedGtdContextFilter));
 
       if (items.length === 0) {
-        listContainer.innerHTML = `<div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-[#1e293b] text-slate-400 text-sm">${E.escapeHtml(tr('هذه القائمة فارغة حالياً.', 'This GTD list is empty.'))}</div>`;
+        listContainer.innerHTML = `<div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-[#1e293b] text-slate-400 text-sm sm:text-base">${E.escapeHtml(tr('هذه القائمة فارغة حالياً.', 'This GTD list is empty.'))}</div>`;
       } else {
         listContainer.innerHTML = items.map((t) => `
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
-              <input type="checkbox" ${t.completed ? 'checked' : ''} data-gtd-toggle="${E.escapeHtml(t.id)}" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+              <input type="checkbox" ${t.completed ? 'checked' : ''} data-gtd-toggle="${E.escapeHtml(t.id)}" class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
               <div class="min-w-0">
-                <p dir="auto" class="bidi-aware text-sm font-extrabold ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(getTaskTitle(t))}</p>
-                <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
-                  <span class="px-2 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 font-mono font-bold">${E.escapeHtml(getContextDisplayName(t.gtdContext))}</span>
+                <p dir="auto" class="bidi-aware text-base font-extrabold leading-snug ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(getTaskTitle(t))}</p>
+                <div class="flex items-center gap-2 mt-1.5 text-xs sm:text-sm text-slate-500">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 font-mono font-bold">${E.escapeHtml(getContextDisplayName(t.gtdContext))}</span>
                   <span>🕒 ${t.durationMins}${tr('د', 'm')}</span>
                 </div>
               </div>
             </div>
             <div class="flex items-center gap-1.5">
-              <select data-gtd-move="${E.escapeHtml(t.id)}" class="bg-white dark:bg-[#070b14] text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[#1e293b]">
+              <select data-gtd-move="${E.escapeHtml(t.id)}" class="bg-white dark:bg-[#070b14] text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[#1e293b]">
                 <option value="inbox" ${t.gtdList === 'inbox' ? 'selected' : ''}>📥 ${tr('الوارد', 'Inbox')}</option>
                 <option value="next" ${t.gtdList === 'next' ? 'selected' : ''}>⚡ ${tr('خطوة تالية', 'Next Action')}</option>
                 <option value="projects" ${t.gtdList === 'projects' ? 'selected' : ''}>📁 ${tr('مشروع', 'Project')}</option>
@@ -2993,8 +3011,8 @@
                 <option value="someday" ${t.gtdList === 'someday' ? 'selected' : ''}>🌱 ${tr('يوماً ما', 'Someday')}</option>
                 <option value="reference" ${t.gtdList === 'reference' ? 'selected' : ''}>📚 ${tr('مرجع', 'Reference')}</option>
               </select>
-              <button type="button" data-gtd-edit="${E.escapeHtml(t.id)}" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs">✎</button>
-              <button type="button" data-gtd-focus="${E.escapeHtml(t.id)}" class="px-3 py-1.5 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white text-xs font-extrabold">${tr('بدء', 'Start')}</button>
+              <button type="button" data-gtd-edit="${E.escapeHtml(t.id)}" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-sm">✎</button>
+              <button type="button" data-gtd-focus="${E.escapeHtml(t.id)}" class="px-3.5 py-1.5 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white text-xs sm:text-sm font-extrabold">${tr('بدء', 'Start')}</button>
             </div>
           </div>
         `).join('');
@@ -3008,18 +3026,18 @@
       if (!clarifyBox) return;
       const nextInboxItem = state.tasks.find((t) => t.gtdList === 'inbox' && !t.completed);
       if (!nextInboxItem) {
-        clarifyBox.innerHTML = `<div class="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center"><div class="text-3xl mb-1.5">🎉</div><h4 class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${E.escapeHtml(tr('صندوق الوارد نظيف تماماً!', 'GTD Inbox Zero Achieved!'))}</h4></div>`;
+        clarifyBox.innerHTML = `<div class="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center"><div class="text-3xl mb-1.5">🎉</div><h4 class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400">${E.escapeHtml(tr('صندوق الوارد نظيف تماماً!', 'GTD Inbox Zero Achieved!'))}</h4></div>`;
       } else {
         clarifyBox.innerHTML = `
           <div class="p-4 rounded-2xl bg-blue-600/10 border border-blue-500/25 space-y-3">
-            <p dir="auto" class="bidi-aware text-sm font-extrabold text-slate-900 dark:text-white bg-white dark:bg-[#070b14] p-3 rounded-xl border border-slate-200 dark:border-[#1e293b]">"${E.escapeHtml(getTaskTitle(nextInboxItem))}"</p>
+            <p dir="auto" class="bidi-aware text-base font-extrabold leading-snug text-slate-900 dark:text-white bg-white dark:bg-[#070b14] p-3.5 rounded-xl border border-slate-200 dark:border-[#1e293b]">"${E.escapeHtml(getTaskTitle(nextInboxItem))}"</p>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'do_2min')" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold text-start">⚡ ${E.escapeHtml(tr('أقل من دقيقتين!', '< 2 Mins (Do Now)'))}</button>
-              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'next')" class="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold text-start">📌 ${E.escapeHtml(tr('خطوة تالية', 'Next Action'))}</button>
-              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'projects')" class="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold text-start">📁 ${E.escapeHtml(tr('مشروع', 'Project'))}</button>
-              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'waiting')" class="p-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold text-start">🤝 ${E.escapeHtml(tr('تفويض/انتظار', 'Waiting For'))}</button>
-              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'someday')" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold text-start">🌱 ${E.escapeHtml(tr('يوماً ما', 'Someday'))}</button>
-              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'reference')" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold text-start">📚 ${E.escapeHtml(tr('مرجع', 'Reference'))}</button>
+              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'do_2min')" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold text-start">⚡ ${E.escapeHtml(tr('أقل من دقيقتين!', '< 2 Mins (Do Now)'))}</button>
+              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'next')" class="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold text-start">📌 ${E.escapeHtml(tr('خطوة تالية', 'Next Action'))}</button>
+              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'projects')" class="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold text-start">📁 ${E.escapeHtml(tr('مشروع', 'Project'))}</button>
+              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'waiting')" class="p-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold text-start">🤝 ${E.escapeHtml(tr('تفويض/انتظار', 'Waiting For'))}</button>
+              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'someday')" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs sm:text-sm font-bold text-start">🌱 ${E.escapeHtml(tr('يوماً ما', 'Someday'))}</button>
+              <button type="button" onclick="clarifyDecision('${E.escapeHtml(nextInboxItem.id)}', 'reference')" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs sm:text-sm font-bold text-start">📚 ${E.escapeHtml(tr('مرجع', 'Reference'))}</button>
             </div>
           </div>
         `;
@@ -3090,15 +3108,15 @@
         if (!listEl) return;
 
         if (items.length === 0) {
-          listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 border border-dashed border-slate-200 dark:border-[#1e293b] rounded-2xl">${E.escapeHtml(tr('اسحب مهمة إلى هذا المربع', 'Drag a task here'))}</div>`;
+          listEl.innerHTML = `<div class="text-center py-8 text-sm text-slate-400 border border-dashed border-slate-200 dark:border-[#1e293b] rounded-2xl">${E.escapeHtml(tr('اسحب مهمة إلى هذا المربع', 'Drag a task here'))}</div>`;
         } else {
           listEl.innerHTML = items.map((t) => `
             <div draggable="true" data-matrix-task="${E.escapeHtml(t.id)}" class="cursor-grab p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <input type="checkbox" ${t.completed ? 'checked' : ''} data-mat-toggle="${E.escapeHtml(t.id)}" class="w-4 h-4 rounded accent-blue-600 shrink-0" />
                 <div class="min-w-0">
-                  <p dir="auto" class="bidi-aware text-xs sm:text-sm font-extrabold truncate ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(getTaskTitle(t))}</p>
-                  <p class="text-[11px] text-slate-500">🕒 ${E.escapeHtml(t.startTime)} (${t.durationMins}${tr('د', 'm')})</p>
+                  <p dir="auto" class="bidi-aware text-sm sm:text-base font-extrabold leading-snug truncate ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(getTaskTitle(t))}</p>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">🕒 ${E.escapeHtml(t.startTime)} (${t.durationMins}${tr('د', 'm')})</p>
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -3108,7 +3126,7 @@
                   <option value="q3" ${t.quadrant === 'q3' ? 'selected' : ''}>🤝 ${tr('م3', 'Q3')}</option>
                   <option value="q4" ${t.quadrant === 'q4' ? 'selected' : ''}>🗑️ ${tr('م4', 'Q4')}</option>
                 </select>
-                <button type="button" data-mat-focus="${E.escapeHtml(t.id)}" class="px-2 py-1 rounded-lg bg-blue-500/15 text-blue-500 text-xs font-extrabold">▶</button>
+                <button type="button" data-mat-focus="${E.escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-500 text-xs sm:text-sm font-extrabold">▶</button>
               </div>
             </div>
           `).join('');
@@ -3267,7 +3285,7 @@
       state.selectedHabitTypeFilter = filterType;
       ['All', 'Build', 'Break'].forEach((k) => {
         const btn = document.getElementById('filterHabit' + k);
-        if (btn) btn.className = k.toLowerCase() === filterType ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400';
+        if (btn) btn.className = k.toLowerCase() === filterType ? 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white' : 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400';
       });
       renderHabitsModule();
     }
@@ -3295,11 +3313,11 @@
         const daysHtml = last7.map((d) => {
           const checked = Boolean(hMap[d.iso]);
           return `
-            <button type="button" data-hab-day="${E.escapeHtml(h.id)}" data-iso="${E.escapeHtml(d.iso)}" class="flex flex-col items-center py-2.5 px-1.5 rounded-2xl border text-[11px] font-bold transition ${
+            <button type="button" data-hab-day="${E.escapeHtml(h.id)}" data-iso="${E.escapeHtml(d.iso)}" class="flex flex-col items-center py-2.5 px-1.5 rounded-2xl border text-xs font-bold transition ${
               checked ? (isPos ? 'bg-blue-600 text-white border-blue-500' : 'bg-rose-600 text-white border-rose-500') : 'bg-white dark:bg-[#070b14] text-slate-400 border-slate-200 dark:border-[#1e293b]'
             }">
               <span>${E.escapeHtml(d.label)}</span>
-              <span class="mt-1 text-sm font-extrabold">${checked ? '✓' : '·'}</span>
+              <span class="mt-1 text-sm sm:text-base font-extrabold">${checked ? '✓' : '·'}</span>
             </button>
           `;
         }).join('');
@@ -3310,28 +3328,28 @@
               <div class="flex items-start justify-between gap-3">
                 <div>
                   <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isPos ? 'bg-blue-600/15 text-blue-500' : 'bg-rose-500/15 text-rose-500'}">${isPos ? tr('🌱 عادة إيجابية', '🌱 Positive Habit') : tr('🛡️ عادة سلبية', '🛡️ Break Habit')}</span>
-                  <h4 dir="auto" class="bidi-aware font-extrabold text-lg text-slate-900 dark:text-white mt-2">${E.escapeHtml(getHabitField(h, 'title'))}</h4>
+                  <h4 dir="auto" class="bidi-aware font-extrabold text-lg leading-snug text-slate-900 dark:text-white mt-2">${E.escapeHtml(getHabitField(h, 'title'))}</h4>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isPos ? 'bg-blue-600' : 'bg-rose-600'} text-white">🔥 ${h.streak || 0}</span>
                   ${!isPos ? `<button type="button" data-hab-resist="${E.escapeHtml(h.id)}" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-rose-600 text-white">🛡️ ${h.urgesResisted || 0}</button>` : ''}
-                  <button type="button" data-hab-edit="${E.escapeHtml(h.id)}" class="p-2 rounded-xl bg-white dark:bg-[#0e1525] text-xs">✎</button>
-                  <button type="button" data-hab-del="${E.escapeHtml(h.id)}" class="p-2 rounded-xl bg-white dark:bg-[#0e1525] text-xs hover:text-rose-500">🗑</button>
+                  <button type="button" data-hab-edit="${E.escapeHtml(h.id)}" class="p-2 rounded-xl bg-white dark:bg-[#0e1525] text-sm">✎</button>
+                  <button type="button" data-hab-del="${E.escapeHtml(h.id)}" class="p-2 rounded-xl bg-white dark:bg-[#0e1525] text-sm hover:text-rose-500">🗑</button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div class="p-3.5 rounded-2xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
-                  <span class="font-extrabold ${isPos ? 'text-emerald-500' : 'text-rose-500'} block mb-1">${isPos ? tr('🔬 الخطوة المصغرة:', '🔬 Tiny Step:') : tr('🔄 البديل الصحي:', '🔄 Replacement:')}</span>
-                  <p class="bidi-aware text-slate-600 dark:text-slate-300">${E.escapeHtml(isPos ? getHabitField(h, 'law3Easy') : getHabitField(h, 'replacement'))}</p>
+                  <span class="font-extrabold text-xs sm:text-sm ${isPos ? 'text-emerald-500' : 'text-rose-500'} block mb-1">${isPos ? tr('🔬 الخطوة المصغرة:', '🔬 Tiny Step:') : tr('🔄 البديل الصحي:', '🔄 Replacement:')}</span>
+                  <p class="bidi-aware leading-relaxed text-slate-600 dark:text-slate-300">${E.escapeHtml(isPos ? getHabitField(h, 'law3Easy') : getHabitField(h, 'replacement'))}</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
-                  <span class="font-extrabold text-amber-500 block mb-1">${tr('🏡 تصميم البيئة:', '🏡 Environment:')}</span>
-                  <p class="bidi-aware text-slate-600 dark:text-slate-300">${E.escapeHtml(isPos ? getHabitField(h, 'law1Obvious') : getHabitField(h, 'law1Invisible'))}</p>
+                  <span class="font-extrabold text-xs sm:text-sm text-amber-500 block mb-1">${tr('🏡 تصميم البيئة:', '🏡 Environment:')}</span>
+                  <p class="bidi-aware leading-relaxed text-slate-600 dark:text-slate-300">${E.escapeHtml(isPos ? getHabitField(h, 'law1Obvious') : getHabitField(h, 'law1Invisible'))}</p>
                 </div>
               </div>
             </div>
             <div class="pt-3 border-t border-slate-200/70 dark:border-[#1e293b] space-y-2.5">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-500">
                 <span>📈 ${tr('آخر 7 أيام', 'Last 7 Days')} (${tr('الأفضل:', 'Best:')} ${h.bestStreak || 0})</span>
                 <span class="text-blue-600 dark:text-blue-400 font-extrabold">${doneWeek}/7 (${Math.round((doneWeek / 7) * 100)}%)</span>
               </div>
@@ -3461,10 +3479,10 @@
         const subs = activeTask?.subtasks || [];
         subProg.textContent = `${subs.filter((s) => s.done).length}/${subs.length}`;
         subList.innerHTML = subs.length === 0
-          ? `<p class="text-xs text-slate-400">${E.escapeHtml(tr('لا توجد خطوات فرعية.', 'No subtasks.'))}</p>`
+          ? `<p class="text-sm text-slate-400">${E.escapeHtml(tr('لا توجد خطوات فرعية.', 'No subtasks.'))}</p>`
           : subs.map((s) => `
-              <label class="flex items-center gap-2 p-2 rounded-xl bg-[#111827] border border-slate-800 text-xs cursor-pointer">
-                <input type="checkbox" ${s.done ? 'checked' : ''} data-w-sub-task="${E.escapeHtml(activeTask.id)}" data-w-sub-id="${E.escapeHtml(s.id)}" class="rounded accent-blue-600 w-3.5 h-3.5 shrink-0" />
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#111827] border border-slate-800 text-sm cursor-pointer">
+                <input type="checkbox" ${s.done ? 'checked' : ''} data-w-sub-task="${E.escapeHtml(activeTask.id)}" data-w-sub-id="${E.escapeHtml(s.id)}" class="rounded accent-blue-600 w-4 h-4 shrink-0" />
                 <span dir="auto" class="bidi-aware ${s.done ? 'line-through text-slate-500' : 'text-slate-200'}">${E.escapeHtml(getSubtaskText(s))}</span>
               </label>
             `).join('');

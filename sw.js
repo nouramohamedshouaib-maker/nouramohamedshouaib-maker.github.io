@@ -2,8 +2,8 @@
  * MUNJIZ PRO SERVICE WORKER (v19)
  * Clean Offline-First App Shell + Background Sync Queue Flush
  * ========================================================================== */
-const CACHE_NAME = 'munjiz-pwa-v19';
-const CDN_CACHE_NAME = 'munjiz-cdn-v19';
+const CACHE_NAME = 'munjiz-pwa-v20';
+const CDN_CACHE_NAME = 'munjiz-cdn-v20';
 
 const CORE_ASSETS = [
   './',

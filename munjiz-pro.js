@@ -248,25 +248,25 @@
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-[#1e293b]">
         <div>
           <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">📅 ${E.escapeHtml(tr('المخطط الأسبوعي (اسحب وأفلت للجدولة)', 'Weekly Planner (Drag & Drop to Schedule)'))}</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${E.escapeHtml(weekDays[0])} → ${E.escapeHtml(weekDays[6])}</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">${E.escapeHtml(weekDays[0])} → ${E.escapeHtml(weekDays[6])}</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="btnWeekPrev" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs font-bold hover:bg-blue-600 hover:text-white transition">◀ ${E.escapeHtml(tr('السابق', 'Prev'))}</button>
-          <button type="button" id="btnWeekToday" class="px-3 py-1.5 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 text-xs font-extrabold hover:bg-blue-600 hover:text-white transition">${E.escapeHtml(tr('هذا الأسبوع', 'This Week'))}</button>
-          <button type="button" id="btnWeekNext" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs font-bold hover:bg-blue-600 hover:text-white transition">${E.escapeHtml(tr('التالي', 'Next'))} ▶</button>
+          <button type="button" id="btnWeekPrev" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs sm:text-sm font-bold hover:bg-blue-600 hover:text-white transition">◀ ${E.escapeHtml(tr('السابق', 'Prev'))}</button>
+          <button type="button" id="btnWeekToday" class="px-3 py-1.5 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-extrabold hover:bg-blue-600 hover:text-white transition">${E.escapeHtml(tr('هذا الأسبوع', 'This Week'))}</button>
+          <button type="button" id="btnWeekNext" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs sm:text-sm font-bold hover:bg-blue-600 hover:text-white transition">${E.escapeHtml(tr('التالي', 'Next'))} ▶</button>
         </div>
       </div>
     `;
 
     const unscheduledHtml = unscheduled.length > 0 ? `
       <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31]/80 border border-slate-200/80 dark:border-[#1e293b]">
-        <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-2">📌 ${E.escapeHtml(tr('مهام بدون تاريخ محدد (اسحبها لأي يوم):', 'Unscheduled Tasks (Drag to any day):'))}</div>
+        <div class="text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 mb-2">📌 ${E.escapeHtml(tr('مهام بدون تاريخ محدد (اسحبها لأي يوم):', 'Unscheduled Tasks (Drag to any day):'))}</div>
         <div class="flex flex-wrap gap-2">
           ${unscheduled.slice(0, 12).map((t) => `
-            <div draggable="true" data-week-task-id="${t.id}" class="cursor-grab px-3 py-1.5 rounded-xl bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b] text-xs font-bold flex items-center gap-2 hover:border-blue-500 transition">
+            <div draggable="true" data-week-task-id="${t.id}" class="cursor-grab px-3 py-1.5 rounded-xl bg-white dark:bg-[#0e1525] border border-slate-200 dark:border-[#1e293b] text-xs sm:text-sm font-bold flex items-center gap-2 hover:border-blue-500 transition">
               <span class="w-2 h-2 rounded-full" style="background:${E.escapeHtml(t.color || '#2563eb')}"></span>
               <span class="truncate max-w-[180px]">${E.escapeHtml(root.getTaskTitle(t))}</span>
-              <button type="button" data-schedule-today="${t.id}" class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500 font-extrabold" title="${E.escapeHtml(tr('جدولة اليوم', 'Schedule Today'))}">+${E.escapeHtml(tr('اليوم', 'Today'))}</button>
+              <button type="button" data-schedule-today="${t.id}" class="text-xs px-2 py-0.5 rounded bg-blue-500/15 text-blue-500 font-extrabold" title="${E.escapeHtml(tr('جدولة اليوم', 'Schedule Today'))}">+${E.escapeHtml(tr('اليوم', 'Today'))}</button>
             </div>
           `).join('')}
         </div>
@@ -292,21 +292,21 @@
             }">
               <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/70 dark:border-[#1e293b]">
                 <div>
-                  <div class="text-xs font-extrabold ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-white'}">${E.escapeHtml(dayName)} ${isToday ? '⭐' : ''}</div>
-                  <div class="text-[10px] font-mono text-slate-400">${E.escapeHtml(iso.slice(5))}</div>
+                  <div class="text-sm font-extrabold ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-white'}">${E.escapeHtml(dayName)} ${isToday ? '⭐' : ''}</div>
+                  <div class="text-xs font-mono text-slate-400">${E.escapeHtml(iso.slice(5))}</div>
                 </div>
-                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#0e1525] text-slate-500">${Math.round(totalMins / 60 * 10) / 10}h</span>
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#0e1525] text-slate-500">${Math.round(totalMins / 60 * 10) / 10}h</span>
               </div>
               <div class="space-y-2 flex-1">
                 ${dayTasks.length === 0
-                  ? `<div class="text-[11px] text-slate-400 text-center py-6">${E.escapeHtml(tr('يوم فارغ', 'Free day'))}</div>`
+                  ? `<div class="text-xs sm:text-sm text-slate-400 text-center py-6">${E.escapeHtml(tr('يوم فارغ', 'Free day'))}</div>`
                   : dayTasks.map((t) => `
-                    <div draggable="true" data-week-task-id="${t.id}" class="cursor-grab p-2.5 rounded-xl bg-white dark:bg-[#0e1525] border border-slate-200/80 dark:border-[#1e293b] hover:border-blue-500/50 space-y-1 text-xs shadow-xs">
-                      <div class="flex items-start gap-1.5">
-                        <input type="checkbox" ${t.completed ? 'checked' : ''} data-week-toggle="${t.id}" class="mt-0.5 w-3.5 h-3.5 rounded accent-blue-600 cursor-pointer shrink-0" />
+                    <div draggable="true" data-week-task-id="${t.id}" class="cursor-grab p-2.5 rounded-xl bg-white dark:bg-[#0e1525] border border-slate-200/80 dark:border-[#1e293b] hover:border-blue-500/50 space-y-1.5 text-xs sm:text-sm shadow-xs">
+                      <div class="flex items-start gap-2">
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} data-week-toggle="${t.id}" class="mt-1 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
                         <span dir="auto" class="bidi-aware font-bold leading-snug ${t.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${E.escapeHtml(root.getTaskTitle(t))}</span>
                       </div>
-                      <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                      <div class="flex items-center justify-between text-xs text-slate-400 font-mono">
                         <span>${E.escapeHtml(t.startTime || '')}</span>
                         <button type="button" data-week-focus="${t.id}" class="text-blue-500 hover:underline font-sans font-bold">${E.escapeHtml(tr('تركيز', 'Focus'))}</button>
                       </div>
@@ -422,15 +422,15 @@
       const doneProjTasks = tasks.filter((t) => t.projectId && t.completed).length;
       summaryEl.innerHTML = `
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b]">
-          <div class="text-xs text-slate-500 font-bold">${E.escapeHtml(tr('المشاريع النشطة', 'Active Projects'))}</div>
+          <div class="text-sm text-slate-500 font-bold">${E.escapeHtml(tr('المشاريع النشطة', 'Active Projects'))}</div>
           <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">${activeCount}</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b]">
-          <div class="text-xs text-slate-500 font-bold">${E.escapeHtml(tr('مشاريع مكتملة', 'Completed'))}</div>
+          <div class="text-sm text-slate-500 font-bold">${E.escapeHtml(tr('مشاريع مكتملة', 'Completed'))}</div>
           <div class="text-2xl font-extrabold text-emerald-500 mt-1">${doneCount}</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b]">
-          <div class="text-xs text-slate-500 font-bold">${E.escapeHtml(tr('مهام ضمن المشاريع', 'Project Tasks'))}</div>
+          <div class="text-sm text-slate-500 font-bold">${E.escapeHtml(tr('مهام ضمن المشاريع', 'Project Tasks'))}</div>
           <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${doneProjTasks}/${totalProjTasks}</div>
         </div>
       `;
@@ -439,7 +439,7 @@
     const filtered = projects.filter((p) => selectedProjectStatusFilter === 'all' || p.status === selectedProjectStatusFilter);
 
     if (filtered.length === 0) {
-      container.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-slate-400 border border-dashed border-slate-200 dark:border-[#1e293b] rounded-3xl">${E.escapeHtml(tr('لا توجد مشاريع في هذا التصنيف بعد. أنشئ مشروعك الأول الآن!', 'No projects in this filter yet. Create your first project!'))}</div>`;
+      container.innerHTML = `<div class="col-span-full text-center py-12 text-sm sm:text-base text-slate-400 border border-dashed border-slate-200 dark:border-[#1e293b] rounded-3xl">${E.escapeHtml(tr('لا توجد مشاريع في هذا التصنيف بعد. أنشئ مشروعك الأول الآن!', 'No projects in this filter yet. Create your first project!'))}</div>`;
       return;
     }
 
@@ -455,8 +455,8 @@
       const linkedGoal = goals.find((g) => g.id === p.goalId);
       const sb = statusBadges[p.status] || statusBadges.active;
       const msHtml = (p.milestones || []).map((m) => `
-        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-          <input type="checkbox" ${m.done ? 'checked' : ''} data-proj-ms-toggle="${p.id}" data-ms-id="${m.id}" class="w-3.5 h-3.5 rounded accent-blue-600" />
+        <label class="flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-300 cursor-pointer leading-relaxed">
+          <input type="checkbox" ${m.done ? 'checked' : ''} data-proj-ms-toggle="${p.id}" data-ms-id="${m.id}" class="w-4 h-4 rounded accent-blue-600 shrink-0" />
           <span class="bidi-aware ${m.done ? 'line-through text-slate-400' : ''}">${E.escapeHtml(getLocalizedField(m, 'title'))}</span>
         </label>
       `).join('');
@@ -468,30 +468,30 @@
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0" style="background:${E.escapeHtml(p.color || '#2563eb')}20">${E.escapeHtml(p.icon || '📁')}</div>
                 <div class="min-w-0">
-                  <h3 dir="auto" class="bidi-aware font-extrabold text-base sm:text-lg text-slate-900 dark:text-white truncate">${E.escapeHtml(getProjectName(p))}</h3>
+                  <h3 dir="auto" class="bidi-aware font-extrabold text-base sm:text-lg leading-snug text-slate-900 dark:text-white truncate">${E.escapeHtml(getProjectName(p))}</h3>
                   <div class="flex flex-wrap items-center gap-2 mt-1">
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${sb.cls}">${E.escapeHtml(tr(sb.ar, sb.en))}</span>
-                    ${p.targetDate ? `<span class="text-[11px] font-mono text-slate-400">📅 ${E.escapeHtml(p.targetDate)}</span>` : ''}
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${sb.cls}">${E.escapeHtml(tr(sb.ar, sb.en))}</span>
+                    ${p.targetDate ? `<span class="text-xs font-mono text-slate-400">📅 ${E.escapeHtml(p.targetDate)}</span>` : ''}
                   </div>
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-proj-edit="${p.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs hover:text-blue-500">✎</button>
-                <button type="button" data-proj-del="${p.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs hover:text-rose-500">🗑</button>
+                <button type="button" data-proj-edit="${p.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-sm hover:text-blue-500">✎</button>
+                <button type="button" data-proj-del="${p.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-sm hover:text-rose-500">🗑</button>
               </div>
             </div>
 
-            ${getLocalizedField(p, 'description') ? `<p dir="auto" class="bidi-aware text-xs sm:text-sm text-slate-500 dark:text-slate-400">${E.escapeHtml(getLocalizedField(p, 'description'))}</p>` : ''}
+            ${getLocalizedField(p, 'description') ? `<p dir="auto" class="bidi-aware text-sm leading-relaxed text-slate-500 dark:text-slate-400">${E.escapeHtml(getLocalizedField(p, 'description'))}</p>` : ''}
 
             ${linkedGoal ? `
-              <div class="px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs font-bold text-indigo-600 dark:text-indigo-300 flex items-center gap-2">
+              <div class="px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-300 flex items-center gap-2">
                 <span>🎯</span>
                 <span class="truncate">${E.escapeHtml(tr('مرتبط بالهدف:', 'Goal:'))} ${E.escapeHtml(getGoalTitle(linkedGoal))}</span>
               </div>
             ` : ''}
 
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs font-bold">
+              <div class="flex items-center justify-between text-sm font-bold">
                 <span class="text-slate-500">${E.escapeHtml(tr('نسبة الإنجاز', 'Progress'))}</span>
                 <span class="text-blue-600 dark:text-blue-400 font-extrabold">${stats.progressPct}% (${stats.doneTasks}/${stats.totalTasks} ${E.escapeHtml(tr('مهام', 'tasks'))})</span>
               </div>
@@ -501,18 +501,18 @@
             </div>
 
             ${msHtml ? `
-              <div class="pt-3 border-t border-slate-100 dark:border-[#1e293b] space-y-1.5">
-                <div class="text-[11px] font-extrabold text-slate-400">${E.escapeHtml(tr('المعالم الرئيسية (Milestones):', 'Milestones:'))}</div>
+              <div class="pt-3 border-t border-slate-100 dark:border-[#1e293b] space-y-2">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-500 dark:text-slate-400">${E.escapeHtml(tr('المعالم الرئيسية (Milestones):', 'Milestones:'))}</div>
                 ${msHtml}
               </div>
             ` : ''}
           </div>
 
           <div class="pt-4 border-t border-slate-100 dark:border-[#1e293b] flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">⏱️ ${E.formatHMS(stats.trackedSeconds)}</span>
+            <span class="text-xs sm:text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">⏱️ ${E.formatHMS(stats.trackedSeconds)}</span>
             <div class="flex items-center gap-2">
-              <button type="button" data-proj-add-task="${p.id}" class="px-3 py-1.5 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white text-xs font-extrabold transition">+ ${E.escapeHtml(tr('مهمة', 'Task'))}</button>
-              <button type="button" data-proj-open-tasks="${p.id}" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition">${E.escapeHtml(tr('فتح المهام ←', 'Open Tasks →'))}</button>
+              <button type="button" data-proj-add-task="${p.id}" class="px-3.5 py-2 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white text-xs sm:text-sm font-extrabold transition">+ ${E.escapeHtml(tr('مهمة', 'Task'))}</button>
+              <button type="button" data-proj-open-tasks="${p.id}" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-extrabold transition">${E.escapeHtml(tr('فتح المهام ←', 'Open Tasks →'))}</button>
             </div>
           </div>
         </div>
@@ -595,7 +595,7 @@
     const list = document.getElementById('modalDraftMilestonesList');
     if (!list) return;
     list.innerHTML = modalDraftMilestones.map((m) => `
-      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#131c31] text-xs">
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#131c31] text-sm">
         <span class="bidi-aware">${E.escapeHtml(getLocalizedField(m, 'title'))}</span>
         <button type="button" data-rm-ms="${m.id}" class="text-rose-500 font-bold">✕</button>
       </div>
@@ -703,19 +703,19 @@
       const atRisk = goals.filter((g) => g.status === 'at_risk' || g.status === 'behind').length;
       summaryEl.innerHTML = `
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b]">
-          <div class="text-xs text-slate-500 font-bold">${E.escapeHtml(tr('إجمالي الأهداف', 'Total Goals'))}</div>
+          <div class="text-sm text-slate-500 font-bold">${E.escapeHtml(tr('إجمالي الأهداف', 'Total Goals'))}</div>
           <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${goals.length}</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b]">
-          <div class="text-xs text-slate-500 font-bold">${E.escapeHtml(tr('متوسط التقدم العام', 'Avg OKR Progress'))}</div>
+          <div class="text-sm text-slate-500 font-bold">${E.escapeHtml(tr('متوسط التقدم العام', 'Avg OKR Progress'))}</div>
           <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">${avgPct}%</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b]">
-          <div class="text-xs text-slate-500 font-bold">${E.escapeHtml(tr('على المسار الصحيح', 'On Track / Achieved'))}</div>
+          <div class="text-sm text-slate-500 font-bold">${E.escapeHtml(tr('على المسار الصحيح', 'On Track / Achieved'))}</div>
           <div class="text-2xl font-extrabold text-emerald-500 mt-1">${onTrack}</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b]">
-          <div class="text-xs text-slate-500 font-bold">${E.escapeHtml(tr('تحتاج متابعة', 'Needs Attention'))}</div>
+          <div class="text-sm text-slate-500 font-bold">${E.escapeHtml(tr('تحتاج متابعة', 'Needs Attention'))}</div>
           <div class="text-2xl font-extrabold text-amber-500 mt-1">${atRisk}</div>
         </div>
       `;
@@ -723,7 +723,7 @@
 
     const filtered = goals.filter((g) => selectedGoalAreaFilter === 'all' || g.area === selectedGoalAreaFilter);
     if (filtered.length === 0) {
-      container.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-slate-400 border border-dashed border-slate-200 dark:border-[#1e293b] rounded-3xl">${E.escapeHtml(tr('لا توجد أهداف في هذا المجال بعد. أضف هدفاً ونتائجه الرئيسية الآن!', 'No goals in this area yet. Create a Goal with measurable Key Results!'))}</div>`;
+      container.innerHTML = `<div class="col-span-full text-center py-12 text-sm sm:text-base text-slate-400 border border-dashed border-slate-200 dark:border-[#1e293b] rounded-3xl">${E.escapeHtml(tr('لا توجد أهداف في هذا المجال بعد. أضف هدفاً ونتائجه الرئيسية الآن!', 'No goals in this area yet. Create a Goal with measurable Key Results!'))}</div>`;
       return;
     }
 
@@ -746,21 +746,21 @@
         const res = E.computeKeyResultProgress(kr, root.state);
         const isAuto = kr.metricType && kr.metricType.startsWith('auto_');
         return `
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] space-y-2">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span dir="auto" class="bidi-aware text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">${E.escapeHtml(getLocalizedField(kr, 'title'))}</span>
-              <span class="text-xs font-mono font-extrabold text-blue-600 dark:text-blue-400 shrink-0">${res.currentDisplay}/${res.targetDisplay} ${E.escapeHtml(res.unit)} (${res.pct}%)</span>
+              <span dir="auto" class="bidi-aware text-sm font-bold leading-snug text-slate-800 dark:text-slate-100">${E.escapeHtml(getLocalizedField(kr, 'title'))}</span>
+              <span class="text-xs sm:text-sm font-mono font-extrabold text-blue-600 dark:text-blue-400 shrink-0">${res.currentDisplay}/${res.targetDisplay} ${E.escapeHtml(res.unit)} (${res.pct}%)</span>
             </div>
             <div class="w-full h-2 rounded-full bg-white dark:bg-[#070b14] overflow-hidden">
               <div class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width:${res.pct}%"></div>
             </div>
-            <div class="flex items-center justify-between text-[11px]">
+            <div class="flex items-center justify-between text-xs">
               ${isAuto
                 ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">⚡ ${E.escapeHtml(tr('تحديث تلقائي من المشاريع والمهام', 'Auto-calculated from Projects/Tasks'))}</span>`
                 : `<div class="flex items-center gap-1.5">
-                    <button type="button" data-kr-step="${g.id}" data-kr-id="${kr.id}" data-delta="1" class="px-2 py-0.5 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white font-extrabold transition">+1</button>
-                    <button type="button" data-kr-step="${g.id}" data-kr-id="${kr.id}" data-delta="5" class="px-2 py-0.5 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white font-extrabold transition">+5</button>
-                    <button type="button" data-kr-step="${g.id}" data-kr-id="${kr.id}" data-delta="-1" class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold transition">-1</button>
+                    <button type="button" data-kr-step="${g.id}" data-kr-id="${kr.id}" data-delta="1" class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white font-extrabold transition">+1</button>
+                    <button type="button" data-kr-step="${g.id}" data-kr-id="${kr.id}" data-delta="5" class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white font-extrabold transition">+5</button>
+                    <button type="button" data-kr-step="${g.id}" data-kr-id="${kr.id}" data-delta="-1" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold transition">-1</button>
                   </div>`
               }
             </div>
@@ -785,24 +785,24 @@
                   <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">${E.escapeHtml(g.horizon || '2026')}</span>
                   <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold">${E.escapeHtml(g.area || 'Work')}</span>
                 </div>
-                <h3 dir="auto" class="bidi-aware font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">${E.escapeHtml(g.icon || '🎯')} ${E.escapeHtml(getGoalTitle(g))}</h3>
+                <h3 dir="auto" class="bidi-aware font-extrabold text-base sm:text-lg leading-snug text-slate-900 dark:text-white">${E.escapeHtml(g.icon || '🎯')} ${E.escapeHtml(getGoalTitle(g))}</h3>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-goal-edit="${g.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs hover:text-blue-500">✎</button>
-              <button type="button" data-goal-del="${g.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-xs hover:text-rose-500">🗑</button>
+              <button type="button" data-goal-edit="${g.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-sm hover:text-blue-500">✎</button>
+              <button type="button" data-goal-del="${g.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-[#131c31] text-sm hover:text-rose-500">🗑</button>
             </div>
           </div>
 
-          ${getLocalizedField(g, 'description') ? `<p dir="auto" class="bidi-aware text-xs sm:text-sm text-slate-500 dark:text-slate-400">${E.escapeHtml(getLocalizedField(g, 'description'))}</p>` : ''}
+          ${getLocalizedField(g, 'description') ? `<p dir="auto" class="bidi-aware text-sm leading-relaxed text-slate-500 dark:text-slate-400">${E.escapeHtml(getLocalizedField(g, 'description'))}</p>` : ''}
 
           <div class="space-y-2.5">
-            <div class="text-xs font-extrabold text-slate-500">${E.escapeHtml(tr('النتائج الرئيسية القابلة للقياس (Key Results):', 'Measurable Key Results (KRs):'))}</div>
-            ${krsHtml || `<div class="text-xs text-slate-400">${E.escapeHtml(tr('لم تُضف نتائج رئيسية بعد.', 'No Key Results defined yet.'))}</div>`}
+            <div class="text-xs sm:text-sm font-extrabold text-slate-500">${E.escapeHtml(tr('النتائج الرئيسية القابلة للقياس (Key Results):', 'Measurable Key Results (KRs):'))}</div>
+            ${krsHtml || `<div class="text-sm text-slate-400">${E.escapeHtml(tr('لم تُضف نتائج رئيسية بعد.', 'No Key Results defined yet.'))}</div>`}
           </div>
 
           ${alignedProjects.length > 0 ? `
-            <div class="pt-3 border-t border-slate-100 dark:border-[#1e293b] flex flex-wrap items-center gap-2 text-xs">
+            <div class="pt-3 border-t border-slate-100 dark:border-[#1e293b] flex flex-wrap items-center gap-2 text-xs sm:text-sm">
               <span class="font-bold text-slate-400">${E.escapeHtml(tr('المشاريع المرتبطة:', 'Aligned Projects:'))}</span>
               ${alignedProjects.map((p) => `<span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#131c31] font-bold">${E.escapeHtml(p.icon || '📁')} ${E.escapeHtml(getProjectName(p))}</span>`).join('')}
             </div>
@@ -903,7 +903,7 @@
     const list = document.getElementById('modalDraftKRsList');
     if (!list) return;
     list.innerHTML = modalDraftKRs.map((kr) => `
-      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#131c31] text-xs gap-2">
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#131c31] text-sm gap-2">
         <span class="bidi-aware truncate">${E.escapeHtml(getLocalizedField(kr, 'title'))} (${kr.metricType === 'auto_project' ? '⚡ Auto' : `${kr.targetValue} ${kr.unit}`})</span>
         <button type="button" data-rm-kr="${kr.id}" class="text-rose-500 font-bold shrink-0">✕</button>
       </div>
@@ -1019,16 +1019,16 @@
     const barWidth = 44;
     const gap = 20;
     const svgW = last7Days.length * (barWidth + gap);
-    const svgH = 140;
+    const svgH = 148;
     const barsSvg = last7Days.map((d, idx) => {
-      const h = Math.max(4, Math.round((d.focusMins / maxMins) * 95));
+      const h = Math.max(4, Math.round((d.focusMins / maxMins) * 92));
       const x = idx * (barWidth + gap) + 10;
-      const y = 108 - h;
+      const y = 110 - h;
       return `
         <g>
           <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="8" fill="#2563eb" opacity="0.88"></rect>
-          <text x="${x + barWidth / 2}" y="${y - 6}" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="bold">${d.focusMins}m</text>
-          <text x="${x + barWidth / 2}" y="128" text-anchor="middle" fill="#94a3b8" font-size="10">${E.escapeHtml(d.label)}</text>
+          <text x="${x + barWidth / 2}" y="${y - 6}" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="bold">${d.focusMins}m</text>
+          <text x="${x + barWidth / 2}" y="134" text-anchor="middle" fill="#94a3b8" font-size="12">${E.escapeHtml(d.label)}</text>
         </g>
       `;
     }).join('');
@@ -1053,19 +1053,19 @@
     container.innerHTML = `
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="p-5 rounded-3xl bg-gradient-to-br from-blue-600/20 to-indigo-600/10 border border-blue-500/30">
-          <div class="text-xs font-bold text-blue-600 dark:text-blue-300">${E.escapeHtml(tr('مؤشر الإنتاجية العام', 'Productivity Score'))}</div>
+          <div class="text-sm font-bold text-blue-600 dark:text-blue-300">${E.escapeHtml(tr('مؤشر الإنتاجية العام', 'Productivity Score'))}</div>
           <div class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">${prodScore} <span class="text-sm text-slate-400">/ 100</span></div>
         </div>
         <div class="p-5 rounded-3xl bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b]">
-          <div class="text-xs font-bold text-slate-500">${E.escapeHtml(tr('معدل إتمام المهام', 'Task Completion Rate'))}</div>
+          <div class="text-sm font-bold text-slate-500">${E.escapeHtml(tr('معدل إتمام المهام', 'Task Completion Rate'))}</div>
           <div class="text-3xl font-extrabold text-emerald-500 mt-1.5">${completionPct}%</div>
         </div>
         <div class="p-5 rounded-3xl bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b]">
-          <div class="text-xs font-bold text-slate-500">${E.escapeHtml(tr('الالتزام بالعادات (7 أيام)', '7-Day Habit Consistency'))}</div>
+          <div class="text-sm font-bold text-slate-500">${E.escapeHtml(tr('الالتزام بالعادات (7 أيام)', '7-Day Habit Consistency'))}</div>
           <div class="text-3xl font-extrabold text-blue-600 dark:text-blue-400 mt-1.5">${habitConsistencyPct}%</div>
         </div>
         <div class="p-5 rounded-3xl bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b]">
-          <div class="text-xs font-bold text-slate-500">${E.escapeHtml(tr('إجمالي ساعات التركيز', 'Total Focus Logged'))}</div>
+          <div class="text-sm font-bold text-slate-500">${E.escapeHtml(tr('إجمالي ساعات التركيز', 'Total Focus Logged'))}</div>
           <div class="text-3xl font-extrabold font-mono text-slate-900 dark:text-white mt-1.5">${E.formatHMS(totalFocusSec)}</div>
         </div>
       </div>
@@ -1073,8 +1073,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">📊 ${E.escapeHtml(tr('دقائق التركيز المسجلة (آخر 7 أيام)', 'Focus Minutes Logged (Last 7 Days)'))}</h3>
-            <span class="text-xs text-slate-400">${sessions.length} ${E.escapeHtml(tr('جلسة', 'sessions'))}</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">📊 ${E.escapeHtml(tr('دقائق التركيز المسجلة (آخر 7 أيام)', 'Focus Minutes Logged (Last 7 Days)'))}</h3>
+            <span class="text-sm text-slate-400">${sessions.length} ${E.escapeHtml(tr('جلسة', 'sessions'))}</span>
           </div>
           <div class="overflow-x-auto">
             <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full max-h-44">${barsSvg}</svg>
@@ -1082,15 +1082,15 @@
         </div>
 
         <div class="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] space-y-4">
-          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">🟩 ${E.escapeHtml(tr('خريطة التزام العادات (28 يوماً)', '28-Day Habit Consistency Heatmap'))}</h3>
+          <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">🟩 ${E.escapeHtml(tr('خريطة التزام العادات (28 يوماً)', '28-Day Habit Consistency Heatmap'))}</h3>
           <div class="grid grid-cols-7 gap-2">
             ${heatmapDays.map((d) => `
-              <div title="${E.escapeHtml(d.iso)}: ${d.done}/${d.total}" class="h-8 rounded-lg ${d.cellCls} border border-slate-200/50 dark:border-[#1e293b] flex items-center justify-center text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">
+              <div title="${E.escapeHtml(d.iso)}: ${d.done}/${d.total}" class="h-9 rounded-lg ${d.cellCls} border border-slate-200/50 dark:border-[#1e293b] flex items-center justify-center text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
                 ${E.escapeHtml(d.iso.slice(8))}
               </div>
             `).join('')}
           </div>
-          <div class="pt-2 border-t border-slate-100 dark:border-[#1e293b] grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
+          <div class="pt-2 border-t border-slate-100 dark:border-[#1e293b] grid grid-cols-4 gap-2 text-center text-xs sm:text-sm font-bold">
             <div class="p-2 rounded-xl bg-rose-500/10 text-rose-500">Q1: ${qCounts.q1}</div>
             <div class="p-2 rounded-xl bg-blue-500/10 text-blue-500">Q2: ${qCounts.q2}</div>
             <div class="p-2 rounded-xl bg-amber-500/10 text-amber-500">Q3: ${qCounts.q3}</div>
@@ -1117,26 +1117,26 @@
     document.getElementById('shutdownStatsSummary').innerHTML = `
       <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center">
         <div class="text-xl font-extrabold text-emerald-500">${todayDone}</div>
-        <div class="text-[11px] text-slate-500">${E.escapeHtml(tr('مهام منجزة', 'Done Today'))}</div>
+        <div class="text-xs sm:text-sm text-slate-500">${E.escapeHtml(tr('مهام منجزة', 'Done Today'))}</div>
       </div>
       <div class="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-center">
         <div class="text-xl font-extrabold font-mono text-blue-500">${E.formatHMS(todaySessionsSec)}</div>
-        <div class="text-[11px] text-slate-500">${E.escapeHtml(tr('تركيز اليوم', 'Focus Today'))}</div>
+        <div class="text-xs sm:text-sm text-slate-500">${E.escapeHtml(tr('تركيز اليوم', 'Focus Today'))}</div>
       </div>
       <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center">
         <div class="text-xl font-extrabold text-amber-500">${unfinished.length}</div>
-        <div class="text-[11px] text-slate-500">${E.escapeHtml(tr('غير مكتملة', 'Unfinished'))}</div>
+        <div class="text-xs sm:text-sm text-slate-500">${E.escapeHtml(tr('غير مكتملة', 'Unfinished'))}</div>
       </div>
     `;
 
     const listEl = document.getElementById('shutdownUnfinishedList');
     if (listEl) {
       listEl.innerHTML = unfinished.length === 0
-        ? `<div class="text-xs text-emerald-500 font-bold text-center py-3">🎉 ${E.escapeHtml(tr('أنجزت كل مهام اليوم! عمل رائع.', 'All today tasks completed! Awesome work.'))}</div>`
+        ? `<div class="text-sm text-emerald-500 font-bold text-center py-3">🎉 ${E.escapeHtml(tr('أنجزت كل مهام اليوم! عمل رائع.', 'All today tasks completed! Awesome work.'))}</div>`
         : unfinished.map((t) => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#131c31] text-xs">
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-[#131c31] text-sm">
             <span class="bidi-aware font-bold truncate">${E.escapeHtml(root.getTaskTitle(t))}</span>
-            <button type="button" data-rollover-id="${t.id}" class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white font-bold shrink-0">${E.escapeHtml(tr('ترحيل للغد ⏭', 'Tomorrow ⏭'))}</button>
+            <button type="button" data-rollover-id="${t.id}" class="px-3 py-1 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white text-xs sm:text-sm font-bold shrink-0">${E.escapeHtml(tr('ترحيل للغد ⏭', 'Tomorrow ⏭'))}</button>
           </div>
         `).join('');
       listEl.querySelectorAll('[data-rollover-id]').forEach((b) => {
@@ -1285,7 +1285,7 @@
     if (cmdSelectedIndex >= cmdFilteredActions.length) cmdSelectedIndex = 0;
 
     listEl.innerHTML = cmdFilteredActions.map((item, idx) => `
-      <button type="button" data-cmd-idx="${idx}" class="w-full px-4 py-2.5 rounded-xl flex items-center justify-between gap-3 text-start text-xs sm:text-sm font-bold transition ${
+      <button type="button" data-cmd-idx="${idx}" class="w-full px-4 py-3 rounded-xl flex items-center justify-between gap-3 text-start text-sm font-bold transition ${
         idx === cmdSelectedIndex
           ? 'bg-blue-600 text-white'
           : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#131c31]'
@@ -1294,7 +1294,7 @@
           <span>${item.icon}</span>
           <span class="truncate">${E.escapeHtml(item.label)}</span>
         </span>
-        ${item.hint ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-black/15 shrink-0">${E.escapeHtml(item.hint)}</span>` : ''}
+        ${item.hint ? `<span class="text-xs font-mono px-2 py-0.5 rounded bg-black/15 shrink-0">${E.escapeHtml(item.hint)}</span>` : ''}
       </button>
     `).join('');
 
