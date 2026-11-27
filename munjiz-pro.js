@@ -615,14 +615,16 @@
     const name = document.getElementById('modalProjectTitle').value.trim();
     if (!name) return;
     const desc = document.getElementById('modalProjectDesc').value.trim();
+    const isEn = root.state && root.state.lang === 'en';
+    const existing = editingId ? (root.state.projects || []).find((p) => p.id === editingId) : null;
     const now = Date.now();
     const payload = {
       name,
-      nameAr: name,
-      nameEn: name,
+      nameAr: existing ? (!isEn ? name : (existing.nameAr || name)) : name,
+      nameEn: existing ? (isEn ? name : (existing.nameEn || name)) : name,
       description: desc,
-      descriptionAr: desc,
-      descriptionEn: desc,
+      descriptionAr: existing ? (!isEn ? desc : (existing.descriptionAr || '')) : desc,
+      descriptionEn: existing ? (isEn ? desc : (existing.descriptionEn || '')) : desc,
       icon: document.getElementById('modalProjectIcon').value.trim() || '📁',
       color: document.getElementById('modalProjectColor').value || '#2563eb',
       status: document.getElementById('modalProjectStatus').value || 'active',
@@ -923,14 +925,16 @@
     const title = document.getElementById('modalGoalTitle').value.trim();
     if (!title) return;
     const desc = document.getElementById('modalGoalDesc').value.trim();
+    const isEn = root.state && root.state.lang === 'en';
+    const existing = editingId ? (root.state.goals || []).find((g) => g.id === editingId) : null;
     const now = Date.now();
     const payload = {
       title,
-      titleAr: title,
-      titleEn: title,
+      titleAr: existing ? (!isEn ? title : (existing.titleAr || title)) : title,
+      titleEn: existing ? (isEn ? title : (existing.titleEn || title)) : title,
       description: desc,
-      descriptionAr: desc,
-      descriptionEn: desc,
+      descriptionAr: existing ? (!isEn ? desc : (existing.descriptionAr || '')) : desc,
+      descriptionEn: existing ? (isEn ? desc : (existing.descriptionEn || '')) : desc,
       area: document.getElementById('modalGoalArea').value || 'Work',
       horizon: document.getElementById('modalGoalHorizon').value.trim() || 'Q4 2026',
       status: document.getElementById('modalGoalStatus').value || 'on_track',
@@ -1343,7 +1347,11 @@
       }
 
       if (e.key === 'Escape') {
-        ['taskModalOverlay', 'projectModalOverlay', 'goalModalOverlay', 'dailyShutdownModalOverlay', 'urgeShieldModalOverlay', 'weeklyReviewModalOverlay', 'driveModalOverlay', 'categoryModalOverlay', 'pwaInstallModalOverlay'].forEach((id) => {
+        if (typeof root.closeUrgeShieldModal === 'function') {
+          const urgeEl = document.getElementById('urgeShieldModalOverlay');
+          if (urgeEl && !urgeEl.classList.contains('hidden')) root.closeUrgeShieldModal(false);
+        }
+        ['taskModalOverlay', 'projectModalOverlay', 'goalModalOverlay', 'dailyShutdownModalOverlay', 'weeklyReviewModalOverlay', 'driveModalOverlay', 'categoryModalOverlay', 'pwaInstallModalOverlay'].forEach((id) => {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
             el.classList.add('hidden');

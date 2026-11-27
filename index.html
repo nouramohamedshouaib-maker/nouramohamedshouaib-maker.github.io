@@ -80,7 +80,7 @@
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
     }
-    html[dir="rtl"] * { letter-spacing: normal !important; }
+    [dir="rtl"] #lblGtdHeroBadge { letter-spacing: 0; }
     .font-mono { font-variant-numeric: tabular-nums; }
     main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
     main select,
@@ -412,7 +412,7 @@
                   <option value="p3">🟡 P3 متوسط</option>
                   <option value="p4">⚪ P4 منخفض</option>
                 </select>
-                <input type="search" id="inputSearchTasks" dir="auto" oninput="renderApp()" placeholder="بحث في المهام، الوسوم، أو السياق..." class="bidi-aware sm:col-span-5 bg-slate-50 dark:bg-[#131c31] text-xs px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] focus:outline-none focus:border-blue-500" />
+                <input type="search" id="inputSearchTasks" dir="auto" oninput="renderWorkspaceTasksOnly()" placeholder="بحث في المهام، الوسوم، أو السياق..." class="bidi-aware sm:col-span-5 bg-slate-50 dark:bg-[#131c31] text-xs px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] focus:outline-none focus:border-blue-500" />
               </div>
 
               <!-- Tasks List Container -->
@@ -1190,12 +1190,12 @@
           <label id="lblProjModalMilestones" class="block font-bold mb-1.5">المعالم الرئيسية (Milestones)</label>
           <div class="flex items-center gap-2 mb-2">
             <input type="text" id="inputModalNewMilestone" dir="auto" onkeydown="if(event.key==='Enter'){event.preventDefault();MunjizPro.addDraftMilestoneInModal();}" placeholder="أضف معلم إنجاز رئيسي..." class="bidi-aware w-full bg-slate-50 dark:bg-[#131c31] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
-            <button type="button" onclick="MunjizPro.addDraftMilestoneInModal()" class="px-3.5 py-2 bg-blue-600/15 text-blue-600 dark:text-blue-400 rounded-xl font-bold shrink-0">+ إضافة</button>
+            <button type="button" id="btnProjAddMilestone" onclick="MunjizPro.addDraftMilestoneInModal()" class="px-3.5 py-2 bg-blue-600/15 text-blue-600 dark:text-blue-400 rounded-xl font-bold shrink-0">+ إضافة</button>
           </div>
           <div id="modalDraftMilestonesList" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#1e293b]">
-          <button type="button" onclick="MunjizPro.closeProjectModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#131c31] font-bold">إلغاء</button>
+          <button type="button" id="btnCancelProjectModal" onclick="MunjizPro.closeProjectModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#131c31] font-bold">إلغاء</button>
           <button type="submit" id="btnSaveProjectModal" class="px-6 py-2 rounded-xl bg-blue-600 text-white font-extrabold">حفظ المشروع</button>
         </div>
       </form>
@@ -1221,7 +1221,7 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div>
-            <label class="block font-bold mb-1">المجال</label>
+            <label id="lblGoalModalArea" class="block font-bold mb-1">المجال</label>
             <select id="modalGoalArea" class="w-full bg-slate-50 dark:bg-[#131c31] px-2 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]">
               <option value="Work">العمل</option>
               <option value="Learning">التعلم</option>
@@ -1231,11 +1231,11 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold mb-1">الفترة</label>
+            <label id="lblGoalModalHorizon" class="block font-bold mb-1">الفترة</label>
             <input type="text" id="modalGoalHorizon" value="Q4 2026" class="w-full bg-slate-50 dark:bg-[#131c31] px-2.5 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
           </div>
           <div>
-            <label class="block font-bold mb-1">الحالة</label>
+            <label id="lblGoalModalStatus" class="block font-bold mb-1">الحالة</label>
             <select id="modalGoalStatus" class="w-full bg-slate-50 dark:bg-[#131c31] px-2 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]">
               <option value="on_track">على المسار</option>
               <option value="at_risk">يحتاج انتباه</option>
@@ -1249,19 +1249,19 @@
           </div>
         </div>
         <div class="border-t border-slate-100 dark:border-[#1e293b] pt-3 space-y-2">
-          <label class="block font-bold">النتائج الرئيسية القابلة للقياس (Key Results):</label>
+          <label id="lblGoalModalKrs" class="block font-bold">النتائج الرئيسية القابلة للقياس (Key Results):</label>
           <input type="text" id="inputModalNewKrTitle" dir="auto" placeholder="مثال: إنهاء 12 جلسة دراسة أو ربط بمشروع..." class="bidi-aware w-full bg-slate-50 dark:bg-[#131c31] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
           <div class="grid grid-cols-12 gap-2">
             <select id="selectKrLinkedProject" class="col-span-6 bg-slate-50 dark:bg-[#131c31] px-2 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]"></select>
             <input type="number" id="inputModalNewKrTarget" value="100" placeholder="الهدف" class="col-span-2 bg-slate-50 dark:bg-[#131c31] px-2 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
             <input type="text" id="inputModalNewKrUnit" value="%" placeholder="الوحدة" class="col-span-2 bg-slate-50 dark:bg-[#131c31] px-2 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
-            <button type="button" onclick="MunjizPro.addDraftKrInModal()" class="col-span-2 bg-blue-600/15 text-blue-600 dark:text-blue-400 rounded-xl font-bold">+ إضافة</button>
+            <button type="button" id="btnGoalAddKr" onclick="MunjizPro.addDraftKrInModal()" class="col-span-2 bg-blue-600/15 text-blue-600 dark:text-blue-400 rounded-xl font-bold">+ إضافة</button>
           </div>
           <div id="modalDraftKRsList" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#1e293b] text-sm">
-          <button type="button" onclick="MunjizPro.closeGoalModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#131c31] font-bold">إلغاء</button>
-          <button type="submit" class="px-6 py-2 rounded-xl bg-blue-600 text-white font-extrabold">حفظ الهدف</button>
+          <button type="button" id="btnCancelGoalModal" onclick="MunjizPro.closeGoalModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#131c31] font-bold">إلغاء</button>
+          <button type="submit" id="btnSaveGoalModal" class="px-6 py-2 rounded-xl bg-blue-600 text-white font-extrabold">حفظ الهدف</button>
         </div>
       </form>
     </div>
@@ -1277,14 +1277,14 @@
       <div id="shutdownStatsSummary" class="grid grid-cols-3 gap-3"></div>
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-extrabold text-slate-600 dark:text-slate-300">مهام غير مكتملة اليوم:</span>
-          <button type="button" onclick="MunjizPro.rolloverAllUnfinishedToTomorrow()" class="text-xs sm:text-sm px-3 py-1 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 font-extrabold hover:bg-blue-600 hover:text-white transition">ترحيل الكل للغد ⏭</button>
+          <span id="lblShutdownUnfinished" class="text-sm font-extrabold text-slate-600 dark:text-slate-300">مهام غير مكتملة اليوم:</span>
+          <button type="button" id="btnShutdownRolloverAll" onclick="MunjizPro.rolloverAllUnfinishedToTomorrow()" class="text-xs sm:text-sm px-3 py-1 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 font-extrabold hover:bg-blue-600 hover:text-white transition">ترحيل الكل للغد ⏭</button>
         </div>
         <div id="shutdownUnfinishedList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
         <div>
-          <label class="block font-bold mb-1">مستوى الطاقة اليوم (1-5):</label>
+          <label id="lblShutdownEnergy" class="block font-bold mb-1">مستوى الطاقة اليوم (1-5):</label>
           <select id="selectShutdownEnergy" class="w-full bg-slate-50 dark:bg-[#131c31] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]">
             <option value="5">⚡ 5 - ممتاز جداً</option>
             <option value="4">🙂 4 - جيد</option>
@@ -1294,13 +1294,13 @@
           </select>
         </div>
         <div class="sm:col-span-2">
-          <label class="block font-bold mb-1">أبرز إنجاز أو درس اليوم:</label>
+          <label id="lblShutdownHighlight" class="block font-bold mb-1">أبرز إنجاز أو درس اليوم:</label>
           <input type="text" id="inputShutdownHighlight" dir="auto" placeholder="اكتب جملة تلخص يومك..." class="bidi-aware w-full bg-slate-50 dark:bg-[#131c31] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b]" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="MunjizPro.closeDailyShutdownModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-[#131c31]">إغلاق</button>
-        <button type="button" onclick="MunjizPro.saveDailyShutdown()" class="px-5 py-2 rounded-xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md">✓ حفظ وإغلاق اليوم</button>
+        <button type="button" id="btnShutdownCancel" onclick="MunjizPro.closeDailyShutdownModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-[#131c31]">إغلاق</button>
+        <button type="button" id="btnShutdownSave" onclick="MunjizPro.saveDailyShutdown()" class="px-5 py-2 rounded-xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md">✓ حفظ وإغلاق اليوم</button>
       </div>
     </div>
   </div>
@@ -1726,32 +1726,35 @@
 
     function playChime(type = 'complete') {
       if (!state.soundAlertsEnabled) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        const ctx = ambientAudioCtx || new Ctx();
-        if (ctx.state === 'suspended') ctx.resume();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        const now = ctx.currentTime;
-        if (type === 'complete') {
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.1);
-          osc.frequency.setValueAtTime(783.99, now + 0.2);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-          osc.start(now);
-          osc.stop(now + 0.6);
-        } else {
-          osc.frequency.setValueAtTime(587.33, now);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        }
-      } catch (e) {}
+      requestAnimationFrame(() => setTimeout(() => {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!ambientAudioCtx) ambientAudioCtx = new Ctx();
+          const ctx = ambientAudioCtx;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const now = ctx.currentTime;
+          if (type === 'complete') {
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+            osc.start(now);
+            osc.stop(now + 0.6);
+          } else {
+            osc.frequency.setValueAtTime(587.33, now);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          }
+        } catch (e) {}
+      }, 16));
     }
     window.playChime = playChime;
 
@@ -2101,9 +2104,9 @@
       window.MunjizSync.runWithoutDirtyTracking(() => {
         state.currentView = viewName;
         applyNavigationDomOnly();
-        saveState(false);
-        renderApp();
+        renderActiveViewContent(viewName);
       });
+      window.MunjizSync.scheduleSaveAfterPaint(false);
     }
     window.switchMainView = switchMainView;
 
@@ -2111,9 +2114,9 @@
       window.MunjizSync.runWithoutDirtyTracking(() => {
         state.splitSubLayout = mode;
         applyNavigationDomOnly();
-        saveState(false);
-        renderApp();
+        if (state.currentView === 'split') renderActiveViewContent('split');
       });
+      window.MunjizSync.scheduleSaveAfterPaint(false);
     }
     window.setSplitSubLayout = setSplitSubLayout;
 
@@ -2130,7 +2133,7 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyThemeClassOnly();
       if (state.currentView === 'analytics') window.MunjizPro.renderAnalyticsModule();
-      saveState();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
     window.toggleTheme = toggleTheme;
 
@@ -2165,7 +2168,7 @@
       state.zenMode = !state.zenMode;
       applyZenModeUI();
       showToast(state.zenMode ? tr('🧘 تم تفعيل وضع الهدوء', '🧘 Zen Focus Mode enabled') : tr('تم إنهاء وضع الهدوء', 'Zen Mode exited'), 'info');
-      saveState();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
     window.toggleZenMode = toggleZenMode;
 
@@ -2173,11 +2176,13 @@
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
       applyThemeAndDir();
       renderApp();
-      saveState();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
     window.toggleLanguage = toggleLanguage;
 
     function setElText(id, ar, en) { const el = getEl(id); if (el) el.textContent = state.lang === 'ar' ? ar : en; }
+    function setElHtml(id, ar, en) { const el = getEl(id); if (el) el.innerHTML = state.lang === 'ar' ? ar : en; }
+    function setElTitle(id, ar, en) { const el = getEl(id); if (el) el.setAttribute('title', state.lang === 'ar' ? ar : en); }
     function setElPlaceholder(id, ar, en) { const el = getEl(id); if (el) el.setAttribute('placeholder', state.lang === 'ar' ? ar : en); }
     function setSelectOptionsText(selectId, map) {
       const sel = document.getElementById(selectId);
@@ -2344,12 +2349,99 @@
       setElText('lblBtnTechGuide', 'دليل الأسلوب الأمثل', 'Techniques Guide');
       setElText('lblBtnDesignNewHabit', 'تصميم عادة جديدة', 'New Habit');
       setElText('lblBtnUrgeShield', 'درع مقاومة العادة (90ث)', 'Urge Shield (90s)');
+      setElText('lblTechTableHeading', '🧭 مصفوفة اختيار الأسلوب العلمي', '🧭 Behavioral Technique Guide');
+      setElText('btnHideTechGuide', 'إخفاء ▲', 'Hide ▲');
+      setElText('thTechName', 'الأسلوب', 'Technique');
+      setElText('thTechWhen', 'متى يكون هو الحل الأمثل؟', 'Best Used When');
+      setElText('thTechHow', 'التطبيق في مُنْجِز', 'Applied in Munjiz');
       setElText('lblHabitStudioHeading', '🛠️ استوديو تصميم العادات', '🛠️ Habit Design Studio');
       setElText('lblHabitStudioSub', 'صمّم عادتك الجديدة بخطوات مريحة أو اختر من القوالب الذكية الجاهزة', 'Design your habit step-by-step or use quick templates');
       setElText('lblTabBuildPos', '1. بناء عادة إيجابية', '1. Build Positive Habit');
       setElText('lblTabBreakNeg', '2. التخلص من عادة سلبية', '2. Break Negative Habit');
+      setElText('lblPosFormulaTitle', '🔗 معادلة الدمج الذهبية (التكديس + التصغير + البيئة + الهوية)', '🔗 Golden Habit Formula (Stacking + Tiny Step + Environment + Identity)');
+      setElText('lblPosFormulaDesc', '"بصفتي [هويتي]، بعد أن أقوم بـ [روتيني الحالي]، سأقوم بـ [العادة المصغرة] في بيئة مهيأة."', '"As [My Identity], after [Current Routine Anchor], I will do [Tiny Habit] in a designed environment."');
+      setElText('btnCancelEditPosHabit', 'إلغاء التعديل', 'Cancel Edit');
+      setElText('lblStep1StackingTitle', '1️⃣ تكديس العادات', '1️⃣ Habit Stacking');
+      setElText('lblStep1StackingBadge', 'الربط بروتين ثابت', 'Anchor to Routine');
+      setElText('lblPosAnchor', 'بعد أن أقوم بـ (روتينك الحالي):', 'After I (Current Routine Anchor):');
+      setElPlaceholder('posAnchorInput', 'مثال: شرب قهوة الصباح / صلاة العشاء', 'e.g., Drinking morning coffee / Dinner');
+      setElText('chipPosAnchor1', '☕ قهوة الصباح', '☕ Morning coffee');
+      setElText('chipPosAnchor2', '🕌 بعد الصلاة', '🕌 After prayer');
+      setElText('chipPosAnchor3', '💻 الجلوس للمكتب', '💻 Sit at desk');
+      setElText('lblPosNewHabit', 'سوف أقوم بـ (العادة الإيجابية الجديدة):', 'I will (New Positive Habit):');
+      setElPlaceholder('posNewHabitInput', 'مثال: القراءة المركزة / المشي الرياضي', 'e.g., Focused reading / Brisk walk');
+      setElText('chipPosHabit1', '📖 قراءة كتاب', '📖 Read a book');
+      setElText('chipPosHabit2', '🏃 المشي الرياضي', '🏃 Brisk walk');
+      setElText('chipPosHabit3', '✍️ تخطيط اليوم', '✍️ Plan top 3');
+      setElText('lblStep2TinyTitle', '2️⃣ تصغير العادة والهوية', '2️⃣ Tiny Step & Identity');
+      setElText('lblStep2TinyBadge', 'ضد التسويف', 'Beat Friction');
+      setElText('lblPosTiny', 'النسخة المصغرة جداً (أقل من دقيقتين):', 'Tiny 2-Minute Starter Version:');
+      setElPlaceholder('posLaw3Easy', 'مثال: سأقرأ صفحة واحدة فقط (دقيقتين)', 'e.g., Open the book and read 1 page (2m)');
+      setElText('chipPosTiny1', '⚡ دقيقتين قراءة', '⚡ 2m reading');
+      setElText('chipPosTiny2', '⚡ ارتداء حذاء الرياضة', '⚡ Put on shoes');
+      setElText('chipPosTiny3', '⚡ سطر واحد', '⚡ Write 1 line');
+      setElText('lblPosIdentity', 'التحول في الهوية:', 'Identity Shift:');
+      setElText('chipPosId1', '👤 قارئ ومثقف', '👤 Lifelong reader');
+      setElText('chipPosId2', '👤 شخص رياضي', '👤 Active athlete');
+      setElText('lblStep3EnvTitle', '3️⃣ تصميم البيئة والزمان', '3️⃣ Environment & Time');
+      setElText('lblStep3EnvBadge', 'تهيئة المكان', 'Cue Design');
+      setElText('lblPosEnv', 'كيف ستهيئ المكان والزمان؟', 'How will you prepare the space & time?');
+      setElPlaceholder('posLaw1Obvious', 'مثال: وضع الكتاب مفتوحاً على المكتب الساعة 8 مساءً', 'e.g., Leave book open on desk at 8:00 PM');
+      setElText('chipPosEnv1', '💡 8 مساءً', '💡 8:00 PM');
+      setElText('chipPosEnv2', '💡 تجهيز مسبق', '💡 Prep night before');
+      setElText('chipPosEnv3', '💡 إبعاد المشتتات', '💡 Clear desk');
+      setElText('lblStep4RewardTitle', '4️⃣ الجاذبية والمكافأة الفورية', '4️⃣ Temptation & Reward');
+      setElText('lblStep4RewardBadge', 'تعزيز الدافع', 'Reinforce Loop');
+      setElText('lblPosAttractive', 'اربطها بشيء تحبه:', 'Pair it with something enjoyable:');
+      setElPlaceholder('posLaw2Attractive', 'مثال: الاستماع لبودكاست مفضل أو مشروب دافئ', 'e.g., Favorite podcast or warm drink');
+      setElText('chipPosAttr1', '🎧 بودكاست', '🎧 Podcast');
+      setElText('chipPosAttr2', '☕ مشروب مفضل', '☕ Favorite drink');
+      setElText('lblPosSatisfying', 'المكافأة الفورية:', 'Immediate Reward:');
+      syncHabitStudioPresetInputs();
       setElText('btnSubmitPosHabit', '+ حفظ وإطلاق العادة الإيجابية في يومي', '+ Save Positive Habit');
+      setElText('lblNegFormulaTitle', '🛡️ هندسة البيئة العكسية لتفكيك العادة السلبية', '🛡️ Reverse Environment Design to Break Bad Habits');
+      setElText('lblNegFormulaDesc', 'اخفِ المُحفز من غرفتك، زد الاحتكاك، واستبدلها بعادة مصغرة صحية.', 'Hide triggers, increase friction, and swap in a healthy tiny habit.');
+      setElText('btnCancelEditNegHabit', 'إلغاء التعديل', 'Cancel Edit');
+      setElText('lblNegHabitTitle', 'العادة السلبية التي أريد التخلص منها:', 'Bad Habit I Want to Eliminate:');
+      setElPlaceholder('negHabitTitleInput', 'مثال: تضييع الوقت على الهاتف', 'e.g., Endless phone doomscrolling');
+      setElText('chipNegTitle1', '📱 إدمان الهاتف', '📱 Phone scrolling');
+      setElText('chipNegTitle2', '🍩 الحلويات', '🍩 Late sweets');
+      setElText('chipNegTitle3', '🌙 السهر', '🌙 Staying up late');
+      setElText('lblNegReplacement', 'العادة المصغرة البديلة:', 'Healthy Tiny Replacement:');
+      setElPlaceholder('negReplacementInput', 'مثال: شرب كوب ماء والتنفس العميق', 'e.g., Drink water & take 5 deep breaths');
+      setElText('chipNegRep1', '💧 ماء وتنفس', '💧 Water & breathe');
+      setElText('chipNegRep2', '🍎 بديل صحي', '🍎 Fresh fruit');
+      setElText('lblNegInvisible', '1️⃣ إخفاء المُحفز:', '1️⃣ Make Cue Invisible:');
+      setElPlaceholder('negLaw1Invisible', 'مثال: ترك الهاتف في غرفة أخرى', 'e.g., Leave phone in another room');
+      setElText('chipNegInv1', '📵 إبعاد الهاتف', '📵 Phone away');
+      setElText('chipNegInv2', '🚫 إخفاء الحلويات', '🚫 Hide sweets');
+      setElText('lblNegFriction', '2️⃣ زيادة الاحتكاك:', '2️⃣ Increase Friction:');
+      setElPlaceholder('negLaw3Difficult', 'مثال: حذف التطبيقات المشتتة', 'e.g., Delete distracting apps');
+      setElText('chipNegDiff1', '🔐 حذف التطبيقات', '🔐 Delete apps');
+      setElText('chipNegDiff2', '🔌 فصل الجهاز', '🔌 Unplug device');
+      setElText('lblNegAccountability', '3️⃣ شريك المحاسبة:', '3️⃣ Accountability Partner:');
+      setElPlaceholder('negLaw4Unsatisfying', 'مثال: شريك محاسبة يومي', 'e.g., Share weekly report with partner');
+      setElText('chipNegAcc1', '🤝 شريك محاسبة', '🤝 Partner check-in');
+      setElText('chipNegAcc2', '💪 التزام بدني', '💪 Pushup rule');
       setElText('btnSubmitNegHabit', '+ تفعيل خطة التخلص من العادة السلبية', '+ Activate Habit Breaker');
+
+      setElTitle('badgeStorageStatus', 'المزامنة السحابية الفورية', 'Instant Cloud Sync');
+      setElTitle('btnOpenDriveModal', 'مركز المزامنة والنسخ الاحتياطي', 'Sync & Backup Center');
+      setElTitle('btnOpenCmdPalette', 'لوحة الأوامر السريعة (Ctrl+K)', 'Command Palette (Ctrl+K)');
+      setElTitle('btnDailyShutdown', 'مراجعة وإغلاق اليوم', 'Daily Shutdown & Rollover');
+      setElTitle('btnToggle15mAlert', 'تنبيه قبل المهام بـ 15 دقيقة', '15m Upcoming Task Alert');
+      setElTitle('btnSoundAlertsToggle', 'تفعيل/كتم التنبيهات الصوتية', 'Toggle Sound Chimes');
+      setElTitle('btnAmbientSound', 'صوت التركيز العميق', 'Focus Soundscape');
+      setElTitle('btnTextAlignToggle', 'محاذاة النص', 'Text Alignment');
+      setElTitle('btnZenMode', 'وضع الهدوء والتركيز', 'Zen Focus Mode');
+      setElTitle('btnThemeToggle', 'المظهر الليلي / النهاري', 'Toggle Light / Dark Theme');
+      setElTitle('btnInstallPwa', 'تثبيت التطبيق', 'Install App');
+      setElTitle('inlineStartTime', 'وقت البدء', 'Start Time');
+      setElTitle('inlineEndTime', 'وقت الانتهاء', 'End Time');
+      setElTitle('btnPopoutPiP', 'تثبيت فوق كل النوافذ', 'Pin Floating Always on Top');
+      setElText('upcomingAlertText', 'تنبيه: مهمة قادمة خلال 15 دقيقة!', 'Alert: Upcoming task in 15 mins!');
+      const navEl = document.querySelector('header nav');
+      if (navEl) navEl.setAttribute('aria-label', isAr ? 'أقسام التطبيق' : 'App Sections');
 
       setElText('lblAnalyticsHeroTitle', '📊 لوحة التحليلات ومؤشرات الأداء', '📊 Analytics & Productivity Insights');
       setElText('lblAnalyticsHeroSub', 'تتبع ساعات تركيزك الفعلية، اتساق العادات على مدار 28 يوماً، وتوازن مصفوفة الأولويات.', 'Track real focus sessions, 28-day habit heatmap consistency, and priority balance.');
@@ -2447,6 +2539,10 @@
       setElText('lblModalDependsOn', 'تعتمد على إنجاز مهمة سابقة:', 'Blocked By Prerequisite:');
       setElText('lblModalTags', 'وسوم (مفصولة بفاصلة):', 'Tags (comma-separated):');
       setElText('lblModalNotes', 'ملاحظات إضافية', 'Notes');
+      setElPlaceholder('modalTaskTitle', 'اكتب اسم المهمة بوضوح...', 'Enter clear task title...');
+      setElPlaceholder('modalTags', 'تسويق, عميل, عاجل', 'marketing, client, urgent');
+      setElPlaceholder('modalTaskNotes', 'روابط أو تفاصيل...', 'Links, notes, or checklist context...');
+      setElPlaceholder('inputModalNewSubtask', 'أضف خطوة فرعية واضغط Enter...', 'Add subtask & press Enter...');
       setElText('lblModalSubtasks', 'المهام الفرعية', 'Subtasks');
       setElText('btnModalAddSubtask', '+ إضافة', '+ Add');
       setElText('btnModalCancelTask', 'إلغاء', 'Cancel');
@@ -2454,6 +2550,7 @@
 
       setElText('lblProjModalHeader', '📁 تفاصيل المشروع', '📁 Project Details');
       setElText('lblProjModalTitle', 'اسم المشروع *', 'Project Name *');
+      setElPlaceholder('modalProjectTitle', 'مثال: إطلاق المتجر الإلكتروني', 'e.g., Launch E-commerce Platform');
       setElText('lblProjModalDesc', 'وصف المشروع', 'Description');
       setElText('lblProjModalIcon', 'الأيقونة', 'Icon');
       setElText('lblProjModalColor', 'اللون', 'Color');
@@ -2461,23 +2558,87 @@
       setElText('lblProjModalTargetDate', 'تاريخ التسليم المستهدف', 'Target Date');
       setElText('lblProjModalGoal', 'ربط بهدف (OKR)', 'Link to Goal (OKR)');
       setElText('lblProjModalMilestones', 'المعالم الرئيسية (Milestones)', 'Milestones');
+      setElPlaceholder('inputModalNewMilestone', 'أضف معلم إنجاز رئيسي...', 'Add a key milestone...');
+      setElText('btnProjAddMilestone', '+ إضافة', '+ Add');
+      setElText('btnCancelProjectModal', 'إلغاء', 'Cancel');
       setElText('btnSaveProjectModal', 'حفظ المشروع', 'Save Project');
+
       setElText('lblGoalModalHeader', '🏆 تفاصيل الهدف (OKR)', '🏆 Goal Details (OKR)');
       setElText('lblGoalModalTitle', 'عنوان الهدف *', 'Goal Title *');
+      setElPlaceholder('modalGoalTitle', 'مثال: إتقان تطوير تطبيقات الويب', 'e.g., Master Full-Stack Architecture');
       setElText('lblGoalModalDesc', 'الرؤية والأهمية', 'Vision & Why');
+      setElText('lblGoalModalArea', 'المجال', 'Area');
+      setElText('lblGoalModalHorizon', 'الفترة', 'Horizon');
+      setElText('lblGoalModalStatus', 'الحالة', 'Status');
+      setSelectOptionsText('modalGoalStatus', {
+        on_track: ['على المسار', 'On Track'],
+        at_risk: ['يحتاج انتباه', 'At Risk'],
+        behind: ['متأخر', 'Behind'],
+        achieved: ['تحقق ✓', 'Achieved ✓']
+      });
+      setElText('lblGoalModalKrs', 'النتائج الرئيسية القابلة للقياس (Key Results):', 'Measurable Key Results (KRs):');
+      setElPlaceholder('inputModalNewKrTitle', 'مثال: إنهاء 12 جلسة دراسة أو ربط بمشروع...', 'e.g., Complete 12 deep-work blocks...');
+      setElPlaceholder('inputModalNewKrTarget', 'الهدف', 'Target');
+      setElPlaceholder('inputModalNewKrUnit', 'الوحدة', 'Unit');
+      setElText('btnGoalAddKr', '+ إضافة', '+ Add');
+      setElText('btnCancelGoalModal', 'إلغاء', 'Cancel');
+      setElText('btnSaveGoalModal', 'حفظ الهدف', 'Save Goal');
+
       setElText('lblShutdownTitle', '🌙 طقوس إغلاق اليوم والتخطيط للغد', '🌙 Evening Shutdown & Planning');
+      setElText('lblShutdownUnfinished', 'مهام غير مكتملة اليوم:', 'Unfinished Tasks Today:');
+      setElText('btnShutdownRolloverAll', 'ترحيل الكل للغد ⏭', 'Move All Tomorrow ⏭');
+      setElText('lblShutdownEnergy', 'مستوى الطاقة اليوم (1-5):', 'Energy Level (1-5):');
+      setSelectOptionsText('selectShutdownEnergy', {
+        '5': ['⚡ 5 - ممتاز جداً', '⚡ 5 - Peak Energy'],
+        '4': ['🙂 4 - جيد', '🙂 4 - Good'],
+        '3': ['😐 3 - متوسط', '😐 3 - Moderate'],
+        '2': ['😴 2 - مرهق', '😴 2 - Tired'],
+        '1': ['🪫 1 - مستنزف', '🪫 1 - Drained']
+      });
+      setElText('lblShutdownHighlight', 'أبرز إنجاز أو درس اليوم:', 'Daily Win or Key Lesson:');
+      setElPlaceholder('inputShutdownHighlight', 'اكتب جملة تلخص يومك...', 'Summarize today in one sentence...');
+      setElText('btnShutdownCancel', 'إغلاق', 'Close');
+      setElText('btnShutdownSave', '✓ حفظ وإغلاق اليوم', '✓ Complete Shutdown');
       setElPlaceholder('inputCommandPalette', 'ابحث عن مهمة، مشروع، أمر، أو اكتب مهمة ذكية مباشرة...', 'Search tasks, projects, commands, or smart-add a task...');
+
+      setElText('lblUrgeModalTitle', 'درع إيقاف الرغبة المُلحة', '90-Second Urge Shield');
+      setElText('lblUrgeModalSub', 'أغلب الرغبات تتلاشى إذا انتظرت 90 ثانية وغيرت بيئتك المحيطة.', 'Most urges fade if you pause for 90 seconds and shift your environment.');
+      setElText('urgeBreathingPrompt', 'شهيق عميق (4 ثوانٍ)... احبس... زفير بطيء...', 'Inhale deeply (4s)... Hold... Exhale slowly...');
+      setElText('lblUrgeTipHeader', 'تذكّر هندسة البيئة والهوية الآن:', 'Remember Environment & Identity Design:');
+      setElText('lblUrgeTip1', '1. 🏡 غيّر مكانك الآن وأبعد المُحفز عن عينيك.', '1. 🏡 Change your physical room and hide the trigger cue.');
+      setElText('lblUrgeTip2', '2. 🔬 نفّذ البديل الصحي المصغر لدقيقتين.', '2. 🔬 Do your 2-minute healthy replacement habit.');
+      setElText('lblUrgeTip3', '3. 👤 أنت شخص متحكم في قراراته.', '3. 👤 You are in full control of your focus.');
+      setElText('btnUrgeWin', '💪 تغلبت على الرغبة (+1 انتصار)', '💪 Defeated Urge (+1 Win)');
+      setElText('btnUrgeClose', 'إغلاق', 'Close');
+
+      setElText('lblWeeklyModalTitle', '📋 المراجعة الأسبوعية الشاملة', '📋 GTD Weekly Review Checklist');
+      setElText('lblReviewStep1', '1. جمع الأفكار المبعثرة في صندوق الوارد.', '1. Collect loose ideas & notes into Inbox.');
+      setElText('lblReviewStep2', '2. تصفير صندوق الوارد بالكامل.', '2. Process Inbox down to zero.');
+      setElText('lblReviewStep3', '3. مراجعة قائمة الانتظار والمشاريع والأهداف.', '3. Review Waiting For, Projects, and Goals.');
+      setElText('lblReviewStep4', '4. مراجعة سلاسل العادات وتهيئة البيئة.', '4. Review Habit streaks and workspace cues.');
+      setElText('btnCompleteWeeklyReview', 'إتمام المراجعة الأسبوعية ✓', 'Complete Weekly Review ✓');
 
       setElText('lblSyncModalHeader', '☁️ مركز المزامنة التلقائية الشامل', '☁️ Unified Auto-Sync & Diagnostics');
       setElText('lblDiskSyncTitle', '💾 1. المزامنة المباشرة مع القرص', '💾 1. Direct Local Disk Sync');
+      setElText('badgeDiskSyncState', 'يعمل دائماً', 'Always Ready');
+      setElText('lblDiskSyncDesc', 'اربط ملفاً على جهازك لحفظ كل تعديل تلقائياً داخل نفس الملف بدون اتصال:', 'Link a file on your computer to save every edit offline automatically:');
+      setElText('lblImportFileFallback', 'أو استيراد ملف JSON مباشرة:', 'Or import JSON backup file directly:');
       setElText('lblCloudSyncTitle', '☁️ 2. خيارات المزامنة السحابية المتقدمة', '☁️ 2. Cloud Sync Controls');
+      setElText('lblAutoSyncToggle', 'مزامنة تلقائية', 'Auto-Sync');
+      setElText('lblClientIdLabel', 'معرف العميل السحابي (Client ID):', 'Google OAuth Client ID:');
       setElText('lblDirectTokenLabel', 'رمز الوصول المباشر (صلاحيته ساعة واحدة لوضع file:// — على الموقع استخدم الدخول بحساب Google):', 'Direct Access Token (1h temporary token for file:// — on HTTPS use Google Sign-In):');
+      setElText('btnSaveDirectToken', 'تفعيل', 'Apply');
       setElText('lblPerpetualSyncTitle', '♾️ 3. مزامنة دائمة 24/7 بدون انتهاء كل 60 دقيقة', '♾️ 3. Perpetual 24/7 Sync (No 60-Min Expiry)');
       setElText('lblPerpetualSyncDesc', 'متصفح Chrome ينهي جلسات OAuth كل 60 دقيقة لأسباب أمنية. للحصول على مزامنة أبدية مع Google Drive مجاناً دون إعادة تسجيل الدخول، انشر كود Google Apps Script على حسابك مرة واحدة والصق الرابط هنا:', 'Chrome expires browser OAuth sessions every 60 mins. For free 24/7 perpetual Google Drive sync without ever re-signing in, deploy the Google Apps Script snippet once in your account and paste its URL here:');
       setElText('btnGenAppsScriptSecret', '🔑 رمز سري', '🔑 Secret');
       setElText('btnCopyAppsScriptCode', '📋 نسخ كود السكربت', '📋 Copy Script');
       setElText('btnSavePerpetualSync', '♾️ حفظ وتفعيل 24/7', '♾️ Save & Enable 24/7');
       setElText('btnToggleScriptSteps', '📖 خطوات التفعيل (1 دقيقة)', '📖 Setup Guide (1 min)');
+      setElHtml('lblPerpStep1', '1. اضغط <strong>🔑 رمز سري</strong> ثم <strong>📋 نسخ كود السكربت</strong>.', '1. Click <strong>🔑 Secret</strong> then <strong>📋 Copy Script</strong>.');
+      setElHtml('lblPerpStep2', '2. افتح <a href="https://script.google.com" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 underline font-bold">script.google.com</a> واضغط <strong>New Project</strong> والصق الكود واحفظه.', '2. Open <a href="https://script.google.com" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 underline font-bold">script.google.com</a>, click <strong>New Project</strong>, paste code & save.');
+      setElHtml('lblPerpStep3', '3. اختر <strong>Deploy ← New deployment ← Web app</strong>، واضبط <strong>Execute as: Me</strong> و<strong>Who has access: Anyone</strong>، ثم انسخ رابط <code>/exec</code> وضعه بالأعلى واضغط <strong>♾️ حفظ وتفعيل 24/7</strong>.', '3. Click <strong>Deploy → New deployment → Web app</strong>, set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, paste the <code>/exec</code> URL above & click <strong>♾️ Save & Enable 24/7</strong>.');
+      renderOriginDiagnosticBanner();
+
       setElText('btnLinkDiskAutoFile', '🔗 ربط ملف قرص', '🔗 Link Disk File');
       setElText('btnSaveDiskCopyNow', 'تصدير JSON', 'Export JSON');
       setElText('btnOpenDiskFileNow', '📂 استعادة ملف', '📂 Restore File');
@@ -2486,8 +2647,24 @@
       setElText('btnRestoreFromDrive', '📥 سحب من السحابة', '📥 Pull from Cloud');
       setElText('btnDisconnectDrive', 'فصل الحساب', 'Disconnect');
 
+      setElText('lblCatModalHeader', 'إضافة تصنيف مهام جديد', 'New Task Category');
+      setElText('lblCatModalName', 'اسم التصنيف:', 'Category Name:');
+      setElPlaceholder('inputNewCategoryName', 'مثال: مشاريع حرة', 'e.g., Freelance');
+      setElText('lblCatModalColor', 'لون التصنيف:', 'Color:');
+      setElText('btnCatModalCancel', 'إلغاء', 'Cancel');
+      setElText('btnCatModalSave', 'حفظ', 'Save');
+
+      setElText('lblPwaModalTitle', 'تثبيت مُنْجِز كتطبيق مستقل', 'Install Munjiz as Standalone App');
+      setElText('lblPwaModalSub', 'استخدم التطبيق بنافذة مستقلة بدون اتصال', 'Run Munjiz in a dedicated offline desktop window');
+      setElText('lblPwaBox1Title', '🚀 1. فتح نافذة تطبيق مستقلة', '🚀 1. Launch Standalone Window');
+      setElText('lblPwaBox1Desc', 'يعمل حتى عند فتح الملف محلياً بدون خادم:', 'Works even offline without a server:');
+      setElText('btnPwaLaunchStandalone', '🗔 فتح مُنْجِز في نافذة مستقلة', '🗔 Open Munjiz Standalone');
+      setElText('lblPwaBox2Title', '💻 2. التثبيت على سطح المكتب', '💻 2. Install on Desktop / Mobile');
+      setElText('lblPwaBox2Step', 'من قائمة المتصفح (⋮) اختر تثبيت الصفحة كتطبيق.', 'Open browser menu (⋮) and click "Install Page as App".');
+      setElText('btnPwaGotIt', 'حسناً', 'Got It');
+
       applyZenModeUI();
-      if (state.currentView === 'habits') renderTechComparisonTable();
+      renderTechComparisonTable();
       window.MunjizSync.updateSyncStatusBadge();
     }
     window.applyThemeAndDir = applyThemeAndDir;
@@ -2557,10 +2734,8 @@
       });
     }
 
-    function renderApp() {
-      updateAlertHeaderButtons();
-      renderKpis();
-      const activeView = state.currentView || 'split';
+    function renderActiveViewContent(viewName) {
+      const activeView = viewName || state.currentView || 'split';
       if (activeView === 'split') {
         renderCategoriesFilter();
         renderWorkspaceProjectAndPriorityFilters();
@@ -2590,6 +2765,24 @@
       } else if (activeView === 'analytics') {
         window.MunjizPro.renderAnalyticsModule();
       }
+    }
+
+    function renderWorkspaceTasksOnly() {
+      const filteredTasks = getWorkspaceFilteredTasks();
+      const sub = state.splitSubLayout || 'both';
+      if (sub === 'kanban') {
+        window.MunjizPro.renderKanbanBoard(filteredTasks);
+      } else if (sub === 'weekly') {
+        window.MunjizPro.renderWeeklyPlanner();
+      } else if (sub !== 'blocks') {
+        renderTasksList(filteredTasks);
+      }
+    }
+
+    function renderApp() {
+      updateAlertHeaderButtons();
+      renderKpis();
+      renderActiveViewContent(state.currentView || 'split');
       renderFocusTimerWidget();
     }
     window.renderApp = renderApp;
@@ -2640,7 +2833,11 @@
           }">${E.escapeHtml(c.label)}</button>
         `).join('');
         bar.querySelectorAll('[data-cat-filter]').forEach((btn) => {
-          btn.addEventListener('click', () => { state.selectedCategoryFilter = btn.getAttribute('data-cat-filter'); renderApp(); });
+          btn.addEventListener('click', () => {
+            state.selectedCategoryFilter = btn.getAttribute('data-cat-filter');
+            renderCategoriesFilter();
+            renderWorkspaceTasksOnly();
+          });
         });
       }
       if (modalCatSelect) {
@@ -2661,15 +2858,15 @@
       if (prioSel) prioSel.value = state.selectedPriorityFilter || 'all';
     }
 
-    function setWorkspaceProjectFilter(val) { state.selectedProjectFilter = val; renderApp(); }
-    function setWorkspacePriorityFilter(val) { state.selectedPriorityFilter = val; renderApp(); }
+    function setWorkspaceProjectFilter(val) { state.selectedProjectFilter = val; renderWorkspaceTasksOnly(); }
+    function setWorkspacePriorityFilter(val) { state.selectedPriorityFilter = val; renderWorkspaceTasksOnly(); }
     function setTaskHorizonFilter(h) {
       state.selectedHorizonFilter = h;
       ['All', 'Today', 'Upcoming', 'Overdue'].forEach((k) => {
         const btn = document.getElementById('horizon' + k);
         if (btn) btn.className = k.toLowerCase() === h ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400';
       });
-      renderApp();
+      renderWorkspaceTasksOnly();
     }
     function setTaskStatusFilter(status) {
       state.selectedStatusFilter = status;
@@ -2677,7 +2874,7 @@
         const btn = document.getElementById('filterStatus' + k);
         if (btn) btn.className = k.toLowerCase() === status ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400';
       });
-      renderApp();
+      renderWorkspaceTasksOnly();
     }
 
     function openAddCategoryModal() { const el = document.getElementById('categoryModalOverlay'); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } }
@@ -3220,11 +3417,27 @@
       scrollToHabitBuilderStudio();
     }
 
+    function syncHabitStudioPresetInputs() {
+      const idInp = document.getElementById('posIdentityInput');
+      const satInp = document.getElementById('posLaw4Satisfying');
+      const idAr = 'أنا شخص منجز يلتزم بعاداته اليومية بانتظام';
+      const idEn = 'I am a consistent achiever who sticks to daily habits';
+      const satAr = 'تسجيل الإنجاز فوراً في متتبع السلسلة ومكافأة نفسي بـ 5 دقائق راحة';
+      const satEn = 'Check off streak tracker immediately & reward with 5m break';
+      if (idInp && (!idInp.value || idInp.value === idAr || idInp.value === idEn)) {
+        idInp.value = state.lang === 'ar' ? idAr : idEn;
+      }
+      if (satInp && (!satInp.value || satInp.value === satAr || satInp.value === satEn)) {
+        satInp.value = state.lang === 'ar' ? satAr : satEn;
+      }
+    }
+
     function cancelHabitEdit() {
       document.getElementById('editingPosHabitId').value = '';
       document.getElementById('editingNegHabitId').value = '';
       document.getElementById('formBuildPositiveHabit').reset();
       document.getElementById('formBreakNegativeHabit').reset();
+      syncHabitStudioPresetInputs();
       document.getElementById('btnCancelEditPosHabit').classList.add('hidden');
       document.getElementById('btnCancelEditNegHabit').classList.add('hidden');
     }
@@ -3232,6 +3445,8 @@
     function handleSavePositiveHabit(e) {
       e.preventDefault();
       const editId = document.getElementById('editingPosHabitId').value;
+      const existing = editId ? state.habits.find((h) => h.id === editId) : null;
+      const isEn = state.lang === 'en';
       const title = document.getElementById('posNewHabitInput').value.trim();
       if (!title) return;
       const anchor = document.getElementById('posAnchorInput').value.trim();
@@ -3241,7 +3456,10 @@
       const law3 = document.getElementById('posLaw3Easy').value.trim();
       const law4 = document.getElementById('posLaw4Satisfying').value.trim();
       const now = Date.now();
-      const fields = { anchor, anchorEn: anchor, title, titleEn: title, identity, identityEn: identity, law1Obvious: law1, law1ObviousEn: law1, law2Attractive: law2, law2AttractiveEn: law2, law3Easy: law3, law3EasyEn: law3, law4Satisfying: law4, law4SatisfyingEn: law4, updatedAt: now };
+      const pair = (k, val) => existing
+        ? { [k]: (!isEn ? val : (existing[k] || val)), [k + 'En']: (isEn ? val : (existing[k + 'En'] || val)) }
+        : { [k]: val, [k + 'En']: val };
+      const fields = Object.assign({ updatedAt: now }, pair('anchor', anchor), pair('title', title), pair('identity', identity), pair('law1Obvious', law1), pair('law2Attractive', law2), pair('law3Easy', law3), pair('law4Satisfying', law4));
 
       if (editId) {
         const idx = state.habits.findIndex((h) => h.id === editId);
@@ -3251,6 +3469,7 @@
         const todayIso = E.getLocalIsoDate();
         state.habits.unshift(E.normalizeHabit(Object.assign({ id: E.uid('hab_pos'), type: 'build', historyByDate: { [todayIso]: true }, streak: 1, bestStreak: 1 }, fields), _defaults.defaultHabits));
         e.target.reset();
+        syncHabitStudioPresetInputs();
       }
       playChime('complete');
       saveState();
@@ -3260,13 +3479,18 @@
     function handleSaveNegativeHabit(e) {
       e.preventDefault();
       const editId = document.getElementById('editingNegHabitId').value;
+      const existing = editId ? state.habits.find((h) => h.id === editId) : null;
+      const isEn = state.lang === 'en';
       const title = document.getElementById('negHabitTitleInput').value.trim();
       if (!title) return;
       const rep = document.getElementById('negReplacementInput').value.trim();
       const l1 = document.getElementById('negLaw1Invisible').value.trim();
       const l3 = document.getElementById('negLaw3Difficult').value.trim();
       const l4 = document.getElementById('negLaw4Unsatisfying').value.trim();
-      const fields = { title, titleEn: title, replacement: rep, replacementEn: rep, law1Invisible: l1, law1InvisibleEn: l1, law3Difficult: l3, law3DifficultEn: l3, law4Unsatisfying: l4, law4UnsatisfyingEn: l4, updatedAt: Date.now() };
+      const pair = (k, val) => existing
+        ? { [k]: (!isEn ? val : (existing[k] || val)), [k + 'En']: (isEn ? val : (existing[k + 'En'] || val)) }
+        : { [k]: val, [k + 'En']: val };
+      const fields = Object.assign({ updatedAt: Date.now() }, pair('title', title), pair('replacement', rep), pair('law1Invisible', l1), pair('law3Difficult', l3), pair('law4Unsatisfying', l4));
       if (editId) {
         const idx = state.habits.findIndex((h) => h.id === editId);
         if (idx !== -1) state.habits[idx] = E.normalizeHabit(Object.assign({}, state.habits[idx], fields), _defaults.defaultHabits);
@@ -3434,6 +3658,7 @@
         showToast(tr('🛡️ انتصار جديد!', '🛡️ Urge defeated!'), 'success');
       }
     }
+    window.closeUrgeShieldModal = closeUrgeShieldModal;
 
     // FOCUS TIMER WIDGET RENDER & CONTROLS
     function renderFocusTimerWidget() {
@@ -3708,6 +3933,8 @@
     function handleTaskModalSave(e) {
       e.preventDefault();
       const editingId = document.getElementById('modalEditingTaskId').value;
+      const existing = editingId ? state.tasks.find((t) => t.id === editingId) : null;
+      const isEn = state.lang === 'en';
       const title = document.getElementById('modalTaskTitle').value.trim();
       if (!title) return;
       const notes = document.getElementById('modalTaskNotes').value.trim();
@@ -3715,10 +3942,13 @@
       const tagsRaw = document.getElementById('modalTags').value;
       const tags = tagsRaw ? tagsRaw.split(/[,،]/).map((s) => s.trim()).filter(Boolean) : [];
       const kanbanStatus = document.getElementById('modalKanbanStatus').value || 'todo';
+      const isCompleted = kanbanStatus === 'done';
       const now = Date.now();
 
       const payload = {
-        title, titleAr: title, titleEn: title,
+        title,
+        titleAr: existing ? (!isEn ? title : (existing.titleAr || title)) : title,
+        titleEn: existing ? (isEn ? title : (existing.titleEn || title)) : title,
         dueDate: document.getElementById('modalDueDate').value || '',
         startTime: document.getElementById('modalStartTime').value || '09:00',
         endTime: document.getElementById('modalEndTime').value || '09:45',
@@ -3726,7 +3956,8 @@
         priority: document.getElementById('modalPriority').value || 'p2',
         quadrant: document.getElementById('modalQuadrant').value || 'q1',
         kanbanStatus,
-        completed: kanbanStatus === 'done',
+        completed: isCompleted,
+        completedAt: isCompleted ? (existing?.completedAt || now) : null,
         projectId: document.getElementById('modalProjectId').value || null,
         category: document.getElementById('modalCategory').value || 'Work',
         recurrence: document.getElementById('modalRecurrence').value || 'none',
@@ -3735,14 +3966,26 @@
         color: document.getElementById('modalColor').value || '#2563eb',
         dependsOn: depVal ? [depVal] : [],
         tags,
-        notes, notesAr: notes, notesEn: notes,
+        notes,
+        notesAr: existing ? (!isEn ? notes : (existing.notesAr || '')) : notes,
+        notesEn: existing ? (isEn ? notes : (existing.notesEn || '')) : notes,
         subtasks: [...modalDraftSubtasks],
         updatedAt: now
       };
 
       if (editingId) {
         const idx = state.tasks.findIndex((t) => t.id === editingId);
-        if (idx !== -1) state.tasks[idx] = E.normalizeTask(Object.assign({}, state.tasks[idx], payload), _defaults.defaultTasks);
+        if (idx !== -1) {
+          const prevCompleted = Boolean(state.tasks[idx].completed);
+          state.tasks[idx] = E.normalizeTask(Object.assign({}, state.tasks[idx], payload), _defaults.defaultTasks);
+          if (!prevCompleted && isCompleted && payload.recurrence && payload.recurrence !== 'none' && !state.tasks[idx].recurrenceSpawnedFor) {
+            const nextTask = E.createNextRecurringOccurrence(state.tasks[idx]);
+            if (nextTask) {
+              state.tasks[idx].recurrenceSpawnedFor = nextTask.dueDate;
+              state.tasks.unshift(nextTask);
+            }
+          }
+        }
       } else {
         const created = E.normalizeTask(Object.assign({ id: E.uid('task'), createdAt: now }, payload), _defaults.defaultTasks);
         state.tasks.unshift(created);

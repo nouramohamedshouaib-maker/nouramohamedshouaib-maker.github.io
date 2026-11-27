@@ -238,6 +238,18 @@ function doPost(e) {
     localStorage.removeItem('munjiz_offline_outbox_v14');
   } catch (e) {}
 
+  let lastSavedCheckpointJson = '';
+  let deferredSaveTimerId = null;
+
+  function safeLocalSetRaw(key, rawString) {
+    try {
+      localStorage.setItem(key, rawString);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   function safeLocalSet(key, val) {
     try {
       localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
@@ -493,10 +505,14 @@ function doPost(e) {
       countdownRemainingSec: Number(st.countdownRemainingSec ?? 2700),
       countdownTotalSec: Number(st.countdownTotalSec ?? 2700),
       trackedSeconds: activeTask ? Number(activeTask.trackedSeconds || 0) : 0,
-      isTimerRunning: false,
-      savedAt: Date.now()
+      isTimerRunning: false
     };
-    safeLocalSet(LIVE_TIMER_SNAPSHOT_KEY, checkpoint);
+    const cpKeyJson = JSON.stringify(checkpoint);
+    if (cpKeyJson !== lastSavedCheckpointJson || forceIdb) {
+      lastSavedCheckpointJson = cpKeyJson;
+      checkpoint.savedAt = Date.now();
+      safeLocalSet(LIVE_TIMER_SNAPSHOT_KEY, checkpoint);
+    }
 
     if (skipWorkspaceMirror) return;
 
@@ -1668,18 +1684,36 @@ function doPost(e) {
       }
     }
 
-    if (modalStatus && activeStatus === 'synced_disk') {
-      modalStatus.textContent = isAr
-        ? `💾 المزامنة المباشرة مع ملف القرص نشطة ✓ (آخر كتابة: ${timeStr})`
-        : `💾 Live Disk File Auto-Sync Active ✓ (Last write: ${timeStr})`;
-    } else if (modalStatus && !perp && (activeStatus === 'resume_needed' || (!isOAuthTokenValid() && navigator.onLine && hasSavedGoogleConnection() && activeStatus === 'offline_queued'))) {
-      modalStatus.textContent = isAr
-        ? '🔄 انتهت صلاحية جلسة Google بعد مرور ساعة (سياسة أمان Google) — لتجنب التجديد كل ساعة فعّل "♾️ المزامنة الدائمة 24/7" بالأسفل أو اضغط "🔄 مزامنة ذكية الآن" للتجديد الفوري.'
-        : '🔄 Google 1-hour session expired (Google OAuth policy) — enable "♾️ 24/7 Sync" below for zero re-auth forever, or click "Smart Sync Now".';
-    } else if (modalStatus && activeStatus === 'offline_queued') {
-      modalStatus.textContent = isAr
-        ? `📴 التعديلات محفوظة بأمان محلياً (${timeStr}) وسيتم رفعها تلقائياً فور اتصال الإنترنت وتسجيل الدخول.`
-        : `📴 Changes saved locally (${timeStr}) and queued for automatic cloud sync.`;
+    if (modalStatus) {
+      if (activeStatus === 'synced_disk') {
+        modalStatus.textContent = isAr
+          ? `💾 المزامنة المباشرة مع ملف القرص نشطة ✓ (آخر كتابة: ${timeStr})`
+          : `💾 Live Disk File Auto-Sync Active ✓ (Last write: ${timeStr})`;
+      } else if (activeStatus === 'syncing_cloud') {
+        modalStatus.textContent = isAr
+          ? '☁️ جاري المزامنة السحابية مع Google Drive...'
+          : '☁️ Syncing workspace with Google Drive...';
+      } else if (activeStatus === 'synced_perpetual' || (perp && !isOAuthTokenValid() && activeStatus !== 'offline_queued')) {
+        modalStatus.textContent = isAr
+          ? `♾️ المزامنة الدائمة 24/7 نشطة ومتصلة بحساب Google ✓ (${timeStr})`
+          : `♾️ 24/7 Perpetual Google Drive Sync Active ✓ (${timeStr})`;
+      } else if (activeStatus === 'synced_cloud') {
+        modalStatus.textContent = isAr
+          ? `☁️ متزامن مع Google Drive${email ? ` (${email})` : ''} ✓ (${timeStr})`
+          : `☁️ Synced with Google Drive${email ? ` (${email})` : ''} ✓ (${timeStr})`;
+      } else if (!perp && (activeStatus === 'resume_needed' || (!isOAuthTokenValid() && navigator.onLine && hasSavedGoogleConnection() && activeStatus === 'offline_queued'))) {
+        modalStatus.textContent = isAr
+          ? '🔄 انتهت صلاحية جلسة Google بعد مرور ساعة (سياسة أمان Google) — لتجنب التجديد كل ساعة فعّل "♾️ المزامنة الدائمة 24/7" بالأسفل أو اضغط "🔄 مزامنة ذكية الآن" للتجديد الفوري.'
+          : '🔄 Google 1-hour session expired (Google OAuth policy) — enable "♾️ 24/7 Sync" below for zero re-auth forever, or click "Smart Sync Now".';
+      } else if (activeStatus === 'offline_queued') {
+        modalStatus.textContent = isAr
+          ? `📴 التعديلات محفوظة بأمان محلياً (${timeStr}) وسيتم رفعها تلقائياً فور اتصال الإنترنت وتسجيل الدخول.`
+          : `📴 Changes saved locally (${timeStr}) and queued for automatic cloud sync.`;
+      } else {
+        modalStatus.textContent = isAr
+          ? `✅ الحالة: الحفظ التلقائي المحلي نشط (${timeStr})`
+          : `✅ Status: Local Auto-Save Active (${timeStr})`;
+      }
     }
 
     renderGoogleAccountUI();
@@ -1689,6 +1723,11 @@ function doPost(e) {
    * CORE SAVE / LOAD / SCHEDULE / FLUSH / CROSS-TAB SYNC
    * ======================================================================== */
   async function saveState(triggerExternalAutoSync) {
+    if (deferredSaveTimerId) {
+      clearTimeout(deferredSaveTimerId);
+      deferredSaveTimerId = null;
+    }
+
     const st = root.state;
     if (!st) return;
 
@@ -1715,23 +1754,22 @@ function doPost(e) {
       lastSavedDataSignature = currentSig;
       hasRealUserEditsInCurrentSession = true;
       markDirtyEdit(now);
+      st.pendingOfflineCloudSync = true;
     }
 
-    const cleanSnapshot = JSON.parse(JSON.stringify(Object.assign({}, st, {
+    const snapshotJson = JSON.stringify(Object.assign({}, st, {
       id: 'primary_workspace',
       isTimerRunning: false
-    })));
+    }));
+    const cleanSnapshot = JSON.parse(snapshotJson);
 
     if (hasFinishedInitialLocalLoad) {
-      safeLocalSet(LOCAL_FALLBACK_KEY, cleanSnapshot);
+      safeLocalSetRaw(LOCAL_FALLBACK_KEY, snapshotJson);
       persistLiveTimerCheckpoint(false, true);
     }
 
     if (!isInternalOrUiOnly) {
-      st.pendingOfflineCloudSync = true;
-      cleanSnapshot.pendingOfflineCloudSync = true;
-      safeLocalSet(OFFLINE_OUTBOX_KEY, cleanSnapshot);
-      safeLocalSet(LOCAL_FALLBACK_KEY, cleanSnapshot);
+      safeLocalSetRaw(OFFLINE_OUTBOX_KEY, snapshotJson);
       if (!navigator.onLine) {
         updateSyncStatusBadge(root.diskFileHandle ? 'synced_disk' : 'offline_queued');
       }
@@ -1755,6 +1793,19 @@ function doPost(e) {
     if (!isInternalOrUiOnly) {
       scheduleExternalAutoSync(false);
     }
+  }
+
+  function scheduleSaveAfterPaint(triggerExternalAutoSync) {
+    if (deferredSaveTimerId) clearTimeout(deferredSaveTimerId);
+    const isUiOnlyNav = triggerExternalAutoSync === false;
+    deferredSaveTimerId = setTimeout(() => {
+      deferredSaveTimerId = null;
+      if (isUiOnlyNav) {
+        runWithoutDirtyTracking(() => saveState(false));
+      } else {
+        saveState(triggerExternalAutoSync);
+      }
+    }, 0);
   }
 
   function scheduleExternalAutoSync(immediate) {
@@ -2188,6 +2239,14 @@ function doPost(e) {
       clearTimeout(autoSyncDebounceTimer);
       autoSyncDebounceTimer = null;
     }
+    if (deferredSaveTimerId) {
+      clearTimeout(deferredSaveTimerId);
+      deferredSaveTimerId = null;
+      if (st && hasFinishedInitialLocalLoad && !isInternalStateLoadOrRestore) {
+        const snapRaw = JSON.stringify(Object.assign({}, st, { id: 'primary_workspace', isTimerRunning: false }));
+        safeLocalSetRaw(LOCAL_FALLBACK_KEY, snapRaw);
+      }
+    }
     const wasRunning = Boolean(st.isTimerRunning);
     if (isUnload && wasRunning) {
       stopAndFlushActiveTaskTimer();
@@ -2292,6 +2351,7 @@ function doPost(e) {
     DEFAULT_GOOGLE_CLIENT_ID,
     DRIVE_BACKUP_FILENAME,
     saveState,
+    scheduleSaveAfterPaint,
     loadState,
     saveOAuthConfig,
     scheduleExternalAutoSync,
