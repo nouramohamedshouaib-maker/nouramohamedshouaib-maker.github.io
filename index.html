@@ -72,14 +72,17 @@
       0%, 100% { transform: scale(1); opacity: 0.82; }
       50% { transform: scale(1.16); opacity: 1; }
     }
-    .breathe-circle { animation: pulseSlow 8s ease-in-out infinite; }
+    #urgeShieldModalOverlay:not(.hidden) .breathe-circle,
+    #zenModeActiveBanner:not(.hidden) .breathe-circle { animation: pulseSlow 8s ease-in-out infinite; }
     html[dir="rtl"] body { line-height: 1.75; }
     html[dir="ltr"] body { line-height: 1.62; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
     body, button, input, select, textarea {
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
+      text-rendering: auto;
     }
+    .list-scroll-box { contain: layout style; }
+    .task-card-opt { content-visibility: auto; contain-intrinsic-size: 0 116px; }
     [dir="rtl"] #lblGtdHeroBadge { letter-spacing: 0; }
     .font-mono { font-variant-numeric: tabular-nums; }
     main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
@@ -97,13 +100,12 @@
       box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.5) !important;
       border-color: rgba(96, 165, 250, 0.4) !important;
     }
-    .habit-chip { transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
+    .habit-chip { transition: background-color 0.15s ease, border-color 0.15s ease; }
     .habit-chip:hover {
-      transform: translateY(-1px);
       background-color: rgba(37, 99, 235, 0.14);
       border-color: rgba(37, 99, 235, 0.4);
     }
-    .app-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+    .app-card { transition: border-color 0.15s ease; }
     .app-card:hover { border-color: rgba(59, 130, 246, 0.38); }
     .floating-timer-active {
       position: fixed !important;
@@ -233,28 +235,28 @@
 
       <!-- Primary View Navigation Tabs -->
       <nav class="flex items-center gap-1.5 bg-slate-100/90 dark:bg-[#0e1525] p-1.5 rounded-2xl border border-slate-200/80 dark:border-[#1e293b] overflow-x-auto max-w-full" aria-label="أقسام التطبيق">
-        <button type="button" id="navBtnSplit" onclick="switchMainView('split')" class="nav-tab-btn tab-active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" id="navBtnSplit" onclick="switchMainView('split')" class="nav-tab-btn tab-active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap flex items-center gap-1.5">
           <span>⚡</span><span id="lblNavSplit">مساحة الإنجاز</span>
         </button>
-        <button type="button" id="navBtnProjects" onclick="switchMainView('projects')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" id="navBtnProjects" onclick="switchMainView('projects')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap flex items-center gap-1.5">
           <span>📁</span><span id="lblNavProjects">المشاريع</span>
           <span id="badgeProjectsCount" class="px-1.5 py-0.2 rounded-full text-xs bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">0</span>
         </button>
-        <button type="button" id="navBtnGoals" onclick="switchMainView('goals')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" id="navBtnGoals" onclick="switchMainView('goals')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap flex items-center gap-1.5">
           <span>🏆</span><span id="lblNavGoals">الأهداف والنتائج</span>
         </button>
-        <button type="button" id="navBtnGtd" onclick="switchMainView('gtd')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" id="navBtnGtd" onclick="switchMainView('gtd')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap flex items-center gap-1.5">
           <span>📥</span><span id="lblNavGtd">تصفية الذهن</span>
           <span id="badgeGtdInboxCount" class="px-1.5 py-0.2 rounded-full text-xs bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">0</span>
         </button>
-        <button type="button" id="navBtnMatrix" onclick="switchMainView('matrix')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" id="navBtnMatrix" onclick="switchMainView('matrix')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap flex items-center gap-1.5">
           <span>🎯</span><span id="lblNavMatrix">مصفوفة أيزنهاور</span>
         </button>
-        <button type="button" id="navBtnHabits" onclick="switchMainView('habits')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" id="navBtnHabits" onclick="switchMainView('habits')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap flex items-center gap-1.5">
           <span>🌱</span><span id="lblNavHabits">العادات</span>
           <span id="badgeHabitStreakTop" class="px-1.5 py-0.2 rounded-full text-xs bg-blue-500/20 text-blue-600 dark:text-blue-300 font-extrabold">🔥 0</span>
         </button>
-        <button type="button" id="navBtnAnalytics" onclick="switchMainView('analytics')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" id="navBtnAnalytics" onclick="switchMainView('analytics')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap flex items-center gap-1.5">
           <span>📊</span><span id="lblNavAnalytics">التحليلات</span>
         </button>
       </nav>
@@ -412,11 +414,11 @@
                   <option value="p3">🟡 P3 متوسط</option>
                   <option value="p4">⚪ P4 منخفض</option>
                 </select>
-                <input type="search" id="inputSearchTasks" dir="auto" oninput="renderWorkspaceTasksOnly()" placeholder="بحث في المهام، الوسوم، أو السياق..." class="bidi-aware sm:col-span-5 bg-slate-50 dark:bg-[#131c31] text-xs px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] focus:outline-none focus:border-blue-500" />
+                <input type="search" id="inputSearchTasks" dir="auto" oninput="handleSearchTasksInput()" placeholder="بحث في المهام، الوسوم، أو السياق..." class="bidi-aware sm:col-span-5 bg-slate-50 dark:bg-[#131c31] text-xs px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] focus:outline-none focus:border-blue-500" />
               </div>
 
               <!-- Tasks List Container -->
-              <div id="tasksListContainer" class="mt-4 space-y-3.5 max-h-[680px] overflow-y-auto pr-1"></div>
+              <div id="tasksListContainer" class="list-scroll-box mt-4 space-y-3.5 max-h-[680px] overflow-y-auto pr-1"></div>
             </div>
           </div>
 
@@ -431,7 +433,7 @@
                 <span id="lblCurrentClock" class="font-mono text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">--:--</span>
               </div>
               <div id="timelineSummaryBar" class="mt-3 flex flex-wrap items-center gap-2 text-xs"></div>
-              <div id="timelineContainer" class="mt-4 space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+              <div id="timelineContainer" class="list-scroll-box mt-4 space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
 
             <div class="bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] rounded-3xl p-5 sm:p-6 shadow-sm">
@@ -559,7 +561,7 @@
               <button type="button" onclick="setGtdContextFilter('@errands')" id="ctxBtn_@errands" class="px-3 py-1 rounded-xl text-xs bg-slate-100 dark:bg-[#131c31] text-slate-600 dark:text-slate-300">🚗 @مشاوير</button>
               <button type="button" onclick="setGtdContextFilter('@low-energy')" id="ctxBtn_@low-energy" class="px-3 py-1 rounded-xl text-xs bg-slate-100 dark:bg-[#131c31] text-slate-600 dark:text-slate-300">🔋 @طاقة_هادئة</button>
             </div>
-            <div id="gtdItemsContainer" class="space-y-3.5 max-h-[540px] overflow-y-auto pr-1"></div>
+            <div id="gtdItemsContainer" class="list-scroll-box space-y-3.5 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
 
           <div class="lg:col-span-5 bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] rounded-3xl p-6 shadow-sm flex flex-col justify-between">
@@ -896,10 +898,10 @@
     <!-- RIGHT SIDEBAR: PINNED BLACK FOCUS TIMER & POMODORO WIDGET -->
     <!-- ========================================================= -->
     <aside id="pinnedTimerAside" class="w-full lg:w-[355px] xl:w-[375px] shrink-0 lg:sticky lg:top-28 z-30">
-      <div id="floatingTimerCard" class="black-focus-widget rounded-3xl p-5 flex flex-col gap-3.5 transition-all">
+      <div id="floatingTimerCard" class="black-focus-widget rounded-3xl p-5 flex flex-col gap-3.5">
         <div id="floatingTimerDragHandle" class="flex items-center justify-between border-b border-slate-800 pb-3 select-none cursor-move">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping"></span>
+            <span id="timerWidgetLiveDot" class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
             <h2 id="lblFocusWidgetTitle" class="font-extrabold text-sm sm:text-base text-white">مؤقت التركيز العميق</h2>
           </div>
           <div class="flex items-center gap-1.5">
@@ -922,13 +924,13 @@
           </div>
 
           <div class="relative py-5 px-4 rounded-2xl bg-[#04070e] text-white text-center border border-blue-500/25 shadow-inner overflow-hidden">
-            <div class="breathe-circle absolute -top-10 -right-10 w-36 h-36 rounded-full bg-blue-600/15 pointer-events-none"></div>
-            <div class="breathe-circle absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-sky-500/10 pointer-events-none"></div>
+            <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-blue-600/15 pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-sky-500/10 pointer-events-none"></div>
             <p id="lblActiveTaskBadgeInTimer" class="bidi-aware text-sm font-bold text-blue-400 px-2 truncate">اختر مهمة للبدء</p>
             <div id="pomodoroPhaseBadge" class="hidden mt-1 text-xs font-extrabold text-amber-400"></div>
             <div id="timerDigitalDisplay" class="font-mono text-5xl font-extrabold tracking-wider my-2.5 text-white select-all">45:00</div>
             <div class="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden mb-2.5">
-              <div id="timerProgressFill" class="h-full bg-blue-500 transition-all duration-300" style="width:0%"></div>
+              <div id="timerProgressFill" class="h-full bg-blue-500" style="width:0%"></div>
             </div>
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono font-bold">
               <span>⏱️</span>
@@ -977,7 +979,7 @@
         <button type="button" id="dockBtnStopwatch" onclick="setTimerMode('stopwatch')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">إيقاف</button>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
+        <span id="dockLiveDot" class="w-2 h-2 rounded-full bg-blue-500"></span>
         <span id="dockDigitalClock" class="font-mono text-xl font-extrabold text-white tracking-wider">45:00</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -1653,11 +1655,11 @@
       if (!t) return '';
       const defMatch = _defaults.defaultTasks.find((d) => d.id === t.id);
       if (state.lang === 'en') {
-        if (defMatch && (t.title === defMatch.titleAr || t.titleAr === defMatch.titleAr)) return defMatch.titleEn;
         if (t.titleEn && !/[\u0600-\u06FF]/.test(t.titleEn)) return t.titleEn;
+        if (defMatch && (t.title === defMatch.titleAr || t.titleAr === defMatch.titleAr)) return defMatch.titleEn;
       } else {
-        if (defMatch && (t.title === defMatch.titleEn || t.title === defMatch.titleAr)) return defMatch.titleAr;
-        if (t.titleAr) return t.titleAr;
+        if (t.titleAr && !(defMatch && t.titleAr === defMatch.titleEn)) return t.titleAr;
+        if (defMatch && t.title === defMatch.titleEn) return defMatch.titleAr;
       }
       return t.title || t.titleAr || t.titleEn || '';
     }
@@ -1667,11 +1669,11 @@
       if (!t) return '';
       const defMatch = _defaults.defaultTasks.find((d) => d.id === t.id);
       if (state.lang === 'en') {
-        if (defMatch && (!t.notesEn || /[\u0600-\u06FF]/.test(t.notesEn))) return defMatch.notesEn;
         if (t.notesEn && !/[\u0600-\u06FF]/.test(t.notesEn)) return t.notesEn;
+        if (defMatch && t.notes === defMatch.notesAr) return defMatch.notesEn;
       } else {
+        if (t.notesAr && !(defMatch && t.notesAr === defMatch.notesEn)) return t.notesAr;
         if (defMatch && t.notes === defMatch.notesEn) return defMatch.notesAr;
-        if (t.notesAr) return t.notesAr;
       }
       return t.notes || t.notesAr || t.notesEn || '';
     }
@@ -1688,12 +1690,13 @@
       const defH = _defaults.defaultHabits.find((d) => d.id === h.id);
       const enField = fieldName + 'En';
       if (state.lang === 'en') {
-        if (defH && defH[enField] && (!h[enField] || /[\u0600-\u06FF]/.test(h[enField]))) return defH[enField];
-        if (h[enField]) return h[enField];
+        if (h[enField] && !/[\u0600-\u06FF]/.test(h[enField])) return h[enField];
+        if (defH && defH[enField]) return defH[enField];
       } else {
-        if (defH && defH[fieldName] && (!h[fieldName] || /[A-Za-z]/.test(h[fieldName]))) return defH[fieldName];
+        if (h[fieldName] && !(defH && h[fieldName] === defH[enField])) return h[fieldName];
+        if (defH && defH[fieldName]) return defH[fieldName];
       }
-      return h[fieldName] || '';
+      return h[fieldName] || h[enField] || '';
     }
 
     function showToast(message, type = 'success') {
@@ -1726,7 +1729,7 @@
 
     function playChime(type = 'complete') {
       if (!state.soundAlertsEnabled) return;
-      requestAnimationFrame(() => setTimeout(() => {
+      const runTone = () => {
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (!Ctx) return;
@@ -1754,7 +1757,14 @@
             osc.stop(now + 0.25);
           }
         } catch (e) {}
-      }, 16));
+      };
+      if (ambientAudioCtx) {
+        requestAnimationFrame(runTone);
+      } else if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(runTone, { timeout: 400 });
+      } else {
+        setTimeout(runTone, 120);
+      }
     }
     window.playChime = playChime;
 
@@ -2174,6 +2184,8 @@
 
     function toggleLanguage() {
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      const toastBox = document.getElementById('toastContainer');
+      if (toastBox) toastBox.innerHTML = '';
       applyThemeAndDir();
       renderApp();
       window.MunjizSync.scheduleSaveAfterPaint(true);
@@ -2737,7 +2749,7 @@
     function renderActiveViewContent(viewName) {
       const activeView = viewName || state.currentView || 'split';
       if (activeView === 'split') {
-        renderCategoriesFilter();
+        renderCategoriesFilter(false);
         renderWorkspaceProjectAndPriorityFilters();
         const filteredTasks = getWorkspaceFilteredTasks();
         const sub = state.splitSubLayout || 'both';
@@ -2822,23 +2834,46 @@
       return found ? (state.lang === 'ar' ? found.nameAr : found.nameEn) : catId;
     }
 
-    function renderCategoriesFilter() {
+    let searchDebounceTimer = null;
+    function handleSearchTasksInput() {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        searchDebounceTimer = null;
+        renderWorkspaceTasksOnly();
+      }, 85);
+    }
+
+    function getRecurrenceLabel(rec) {
+      const map = {
+        daily: tr('يومياً', 'Daily'),
+        arab_workdays: tr('أيام العمل', 'Sun-Thu'),
+        weekdays: tr('أيام العمل', 'Mon-Fri'),
+        weekly: tr('أسبوعياً', 'Weekly'),
+        monthly: tr('شهرياً', 'Monthly')
+      };
+      return map[rec] || rec;
+    }
+
+    function renderCategoriesFilter(syncModalSelect = false) {
       const bar = document.getElementById('categoryFilterBar');
-      const modalCatSelect = document.getElementById('modalCategory');
+      const modalCatSelect = syncModalSelect ? document.getElementById('modalCategory') : null;
       if (bar) {
         const cats = [{ id: 'all', label: tr('الكل', 'All') }, ...state.categories.map((c) => ({ id: c.id, label: state.lang === 'ar' ? c.nameAr : c.nameEn }))];
         bar.innerHTML = cats.map((c) => `
-          <button type="button" data-cat-filter="${E.escapeHtml(c.id)}" class="px-3 py-1 rounded-xl text-xs font-bold transition ${
+          <button type="button" data-cat-filter="${E.escapeHtml(c.id)}" class="px-3 py-1 rounded-xl text-xs font-bold transition-colors ${
             state.selectedCategoryFilter === c.id ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-[#131c31] text-slate-600 dark:text-slate-400'
           }">${E.escapeHtml(c.label)}</button>
         `).join('');
-        bar.querySelectorAll('[data-cat-filter]').forEach((btn) => {
-          btn.addEventListener('click', () => {
+        if (bar.dataset.delegatedBound !== '1') {
+          bar.dataset.delegatedBound = '1';
+          bar.addEventListener('click', (ev) => {
+            const btn = ev.target && ev.target.closest ? ev.target.closest('[data-cat-filter]') : null;
+            if (!btn) return;
             state.selectedCategoryFilter = btn.getAttribute('data-cat-filter');
-            renderCategoriesFilter();
+            renderCategoriesFilter(false);
             renderWorkspaceTasksOnly();
           });
-        });
+        }
       }
       if (modalCatSelect) {
         const cur = modalCatSelect.value;
@@ -2936,7 +2971,7 @@
         ` : '';
 
         return `
-          <div class="app-card p-4 sm:p-5 rounded-2xl border ${isFocused ? 'bg-blue-600/5 border-blue-500/60 shadow-md' : 'bg-slate-50/70 dark:bg-[#131c31]/80 border-slate-200/90 dark:border-[#1e293b]'}">
+          <div class="app-card task-card-opt p-4 sm:p-5 rounded-2xl border ${isFocused ? 'bg-blue-600/5 border-blue-500/60 shadow-md' : 'bg-slate-50/70 dark:bg-[#131c31]/80 border-slate-200/90 dark:border-[#1e293b]'}">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-3 min-w-0 flex-1">
                 <input type="checkbox" ${t.completed ? 'checked' : ''} data-task-toggle="${E.escapeHtml(t.id)}" class="mt-1 w-4 h-4 sm:w-5 sm:h-5 rounded accent-blue-600 cursor-pointer shrink-0" />
@@ -2947,7 +2982,7 @@
                     <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${qb.cls}">${qb.text}</span>
                     ${proj ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[#070b14] text-slate-700 dark:text-slate-300">${E.escapeHtml(proj.icon || '📁')} ${E.escapeHtml(window.MunjizPro.getProjectName(proj))}</span>` : ''}
                     ${blocked ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500">🔒 ${E.escapeHtml(tr('تعتمد على مهمة', 'Blocked'))}</span>` : ''}
-                    ${t.recurrence && t.recurrence !== 'none' ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500">🔁 ${E.escapeHtml(t.recurrence)}</span>` : ''}
+                    ${t.recurrence && t.recurrence !== 'none' ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500">🔁 ${E.escapeHtml(getRecurrenceLabel(t.recurrence))}</span>` : ''}
                   </div>
                   ${dispNotes ? `<p dir="auto" class="bidi-aware text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${E.escapeHtml(dispNotes)}</p>` : ''}
                   <div class="flex flex-wrap items-center gap-3 mt-2.5 text-xs text-slate-500 dark:text-slate-400">
@@ -2962,7 +2997,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-task-focus="${E.escapeHtml(t.id)}" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isFocused ? 'bg-blue-600 text-white' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white'}">🎯 ${E.escapeHtml(tr('تركيز', 'Focus'))}</button>
+                <button type="button" data-task-focus="${E.escapeHtml(t.id)}" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-colors ${isFocused ? 'bg-blue-600 text-white' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white'}">🎯 ${E.escapeHtml(tr('تركيز', 'Focus'))}</button>
                 <button type="button" data-task-edit="${E.escapeHtml(t.id)}" class="p-2 rounded-xl text-sm bg-slate-200/70 dark:bg-slate-800 hover:text-blue-500">✎</button>
                 <button type="button" data-task-del="${E.escapeHtml(t.id)}" class="p-2 rounded-xl text-sm bg-slate-200/70 dark:bg-slate-800 hover:text-rose-500">🗑</button>
               </div>
@@ -2971,11 +3006,22 @@
         `;
       }).join('');
 
-      container.querySelectorAll('[data-task-toggle]').forEach((el) => el.addEventListener('change', () => toggleTaskComplete(el.getAttribute('data-task-toggle'))));
-      container.querySelectorAll('[data-sub-task]').forEach((el) => el.addEventListener('change', () => toggleSubtask(el.getAttribute('data-sub-task'), el.getAttribute('data-sub-id'))));
-      container.querySelectorAll('[data-task-focus]').forEach((el) => el.addEventListener('click', () => focusOnTask(el.getAttribute('data-task-focus'))));
-      container.querySelectorAll('[data-task-edit]').forEach((el) => el.addEventListener('click', () => openTaskModal(el.getAttribute('data-task-edit'))));
-      container.querySelectorAll('[data-task-del]').forEach((el) => el.addEventListener('click', () => deleteTask(el.getAttribute('data-task-del'))));
+      if (container.dataset.delegatedBound !== '1') {
+        container.dataset.delegatedBound = '1';
+        container.addEventListener('change', (ev) => {
+          const t = ev.target;
+          if (!t || !t.matches) return;
+          if (t.hasAttribute('data-task-toggle')) toggleTaskComplete(t.getAttribute('data-task-toggle'));
+          else if (t.hasAttribute('data-sub-task')) toggleSubtask(t.getAttribute('data-sub-task'), t.getAttribute('data-sub-id'));
+        });
+        container.addEventListener('click', (ev) => {
+          const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+          if (!btn) return;
+          if (btn.hasAttribute('data-task-focus')) focusOnTask(btn.getAttribute('data-task-focus'));
+          else if (btn.hasAttribute('data-task-edit')) openTaskModal(btn.getAttribute('data-task-edit'));
+          else if (btn.hasAttribute('data-task-del')) deleteTask(btn.getAttribute('data-task-del'));
+        });
+      }
     }
 
     function renderTimeline() {
@@ -2989,7 +3035,7 @@
       if (summaryBar) {
         const hrs = (analysis.totalPlannedMins / 60).toFixed(1);
         summaryBar.innerHTML = `
-          <span class="px-2.5 py-1 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold">📅 ${E.escapeHtml(tr('مخطط اليوم:', 'Planned:'))} ${hrs}h</span>
+          <span class="px-2.5 py-1 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold">📅 ${E.escapeHtml(tr('مخطط اليوم:', 'Planned:'))} ${hrs}${tr('س', 'h')}</span>
           <span class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-bold">⏱️ ${E.formatHMS(analysis.totalTrackedSec)}</span>
           ${analysis.conflictIds.size > 0 ? `<span class="px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-500 font-extrabold">⚠️ ${E.escapeHtml(tr('يوجد تعارض وقت!', 'Time Overlap!'))}</span>` : ''}
           ${analysis.freeGaps.length > 0 ? `<span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#131c31] text-slate-500 font-bold">✨ ${E.escapeHtml(tr('فجوة متاحة:', 'Free Slot:'))} ${E.escapeHtml(analysis.freeGaps[0].startStr)} (${analysis.freeGaps[0].gapMins}${tr('د', 'm')})</span>` : ''}
@@ -3005,7 +3051,7 @@
         const isFocused = state.activeTaskId === t.id;
         const hasConflict = analysis.conflictIds.has(t.id);
         return `
-          <div data-tl-focus="${E.escapeHtml(t.id)}" class="cursor-pointer p-3.5 rounded-2xl border transition flex items-center justify-between gap-2.5 ${
+          <div data-tl-focus="${E.escapeHtml(t.id)}" class="cursor-pointer p-3.5 rounded-2xl border transition-colors flex items-center justify-between gap-2.5 ${
             hasConflict
               ? 'bg-rose-500/5 border-rose-500/60'
               : isFocused
@@ -3026,7 +3072,13 @@
           </div>
         `;
       }).join('');
-      container.querySelectorAll('[data-tl-focus]').forEach((el) => el.addEventListener('click', () => focusOnTask(el.getAttribute('data-tl-focus'))));
+      if (container.dataset.delegatedBound !== '1') {
+        container.dataset.delegatedBound = '1';
+        container.addEventListener('click', (ev) => {
+          const row = ev.target && ev.target.closest ? ev.target.closest('[data-tl-focus]') : null;
+          if (row) focusOnTask(row.getAttribute('data-tl-focus'));
+        });
+      }
     }
 
     function renderMiniHabits() {
@@ -3049,36 +3101,45 @@
           </div>
         `;
       }).join('');
-      container.querySelectorAll('[data-mini-habit-id]').forEach((el) => {
-        el.addEventListener('change', () => toggleHabitDate(el.getAttribute('data-mini-habit-id'), todayIso));
-      });
+      if (container.dataset.delegatedBound !== '1') {
+        container.dataset.delegatedBound = '1';
+        container.addEventListener('change', (ev) => {
+          const chk = ev.target && ev.target.closest ? ev.target.closest('[data-mini-habit-id]') : null;
+          if (chk) toggleHabitDate(chk.getAttribute('data-mini-habit-id'), E.getLocalIsoDate());
+        });
+      }
     }
 
     // Smart NLP Quick-Add Preview & Creation
+    let smartPreviewTimer = null;
     function updateSmartInputPreview(rawVal) {
-      const box = document.getElementById('smartInputPreviewChips');
-      if (!box) return;
-      const parsed = E.parseSmartTaskInput(rawVal, state);
-      const chips = [];
-      if (parsed.dueDate) chips.push(`📅 ${parsed.dueDate}`);
-      if (parsed.startTime) chips.push(`🕒 ${parsed.startTime}${parsed.endTime ? '→' + parsed.endTime : ''}`);
-      if (parsed.durationMins) chips.push(`⏱️ ${parsed.durationMins}m`);
-      if (parsed.priority) chips.push(`🔥 ${parsed.priority.toUpperCase()}`);
-      if (parsed.gtdContext) chips.push(parsed.gtdContext);
-      if (parsed.category) chips.push(`📂 ${getCategoryDisplayName(parsed.category)}`);
-      if (parsed.projectId) {
-        const p = (state.projects || []).find((x) => x.id === parsed.projectId);
-        if (p) chips.push(`📁 ${window.MunjizPro.getProjectName(p)}`);
-      }
-      parsed.tags.forEach((tg) => chips.push(`#${tg}`));
-      if (chips.length === 0) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-      } else {
-        box.classList.remove('hidden');
-        box.classList.add('flex');
-        box.innerHTML = chips.map((c) => `<span class="px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-300 font-bold">${E.escapeHtml(c)}</span>`).join('');
-      }
+      if (smartPreviewTimer) clearTimeout(smartPreviewTimer);
+      smartPreviewTimer = setTimeout(() => {
+        smartPreviewTimer = null;
+        const box = document.getElementById('smartInputPreviewChips');
+        if (!box) return;
+        const parsed = E.parseSmartTaskInput(rawVal, state);
+        const chips = [];
+        if (parsed.dueDate) chips.push(`📅 ${parsed.dueDate}`);
+        if (parsed.startTime) chips.push(`🕒 ${parsed.startTime}${parsed.endTime ? '→' + parsed.endTime : ''}`);
+        if (parsed.durationMins) chips.push(`⏱️ ${parsed.durationMins}${tr('د', 'm')}`);
+        if (parsed.priority) chips.push(`🔥 ${parsed.priority.toUpperCase()}`);
+        if (parsed.gtdContext) chips.push(getContextDisplayName(parsed.gtdContext));
+        if (parsed.category) chips.push(`📂 ${getCategoryDisplayName(parsed.category)}`);
+        if (parsed.projectId) {
+          const p = (state.projects || []).find((x) => x.id === parsed.projectId);
+          if (p) chips.push(`📁 ${window.MunjizPro.getProjectName(p)}`);
+        }
+        parsed.tags.forEach((tg) => chips.push(`#${tg}`));
+        if (chips.length === 0) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+        } else {
+          box.classList.remove('hidden');
+          box.classList.add('flex');
+          box.innerHTML = chips.map((c) => `<span class="px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-300 font-bold">${E.escapeHtml(c)}</span>`).join('');
+        }
+      }, rawVal ? 50 : 0);
     }
 
     function createSmartTaskFromText(rawText, overrides = {}) {
@@ -3188,7 +3249,7 @@
         listContainer.innerHTML = `<div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-[#1e293b] text-slate-400 text-sm sm:text-base">${E.escapeHtml(tr('هذه القائمة فارغة حالياً.', 'This GTD list is empty.'))}</div>`;
       } else {
         listContainer.innerHTML = items.map((t) => `
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] flex flex-wrap items-center justify-between gap-3">
+          <div class="task-card-opt p-4 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <input type="checkbox" ${t.completed ? 'checked' : ''} data-gtd-toggle="${E.escapeHtml(t.id)}" class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
               <div class="min-w-0">
@@ -3213,10 +3274,21 @@
             </div>
           </div>
         `).join('');
-        listContainer.querySelectorAll('[data-gtd-toggle]').forEach((el) => el.addEventListener('change', () => toggleTaskComplete(el.getAttribute('data-gtd-toggle'))));
-        listContainer.querySelectorAll('[data-gtd-move]').forEach((el) => el.addEventListener('change', () => moveTaskGtdList(el.getAttribute('data-gtd-move'), el.value)));
-        listContainer.querySelectorAll('[data-gtd-edit]').forEach((el) => el.addEventListener('click', () => openTaskModal(el.getAttribute('data-gtd-edit'))));
-        listContainer.querySelectorAll('[data-gtd-focus]').forEach((el) => el.addEventListener('click', () => { focusOnTask(el.getAttribute('data-gtd-focus')); switchMainView('split'); }));
+        if (listContainer.dataset.delegatedBound !== '1') {
+          listContainer.dataset.delegatedBound = '1';
+          listContainer.addEventListener('change', (ev) => {
+            const el = ev.target;
+            if (!el) return;
+            if (el.hasAttribute('data-gtd-toggle')) toggleTaskComplete(el.getAttribute('data-gtd-toggle'));
+            else if (el.hasAttribute('data-gtd-move')) moveTaskGtdList(el.getAttribute('data-gtd-move'), el.value);
+          });
+          listContainer.addEventListener('click', (ev) => {
+            const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+            if (!btn) return;
+            if (btn.hasAttribute('data-gtd-edit')) openTaskModal(btn.getAttribute('data-gtd-edit'));
+            else if (btn.hasAttribute('data-gtd-focus')) { focusOnTask(btn.getAttribute('data-gtd-focus')); switchMainView('split'); }
+          });
+        }
       }
 
       const clarifyBox = document.getElementById('gtdClarifyBox');
@@ -3246,9 +3318,9 @@
       if (!t) return;
       t.gtdList = newList;
       t.updatedAt = Date.now();
-      saveState();
       renderApp();
       showToast(tr('تم نقل المهمة في GTD', 'Task moved in GTD'), 'info');
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function clarifyDecision(taskId, action) {
@@ -3308,7 +3380,7 @@
           listEl.innerHTML = `<div class="text-center py-8 text-sm text-slate-400 border border-dashed border-slate-200 dark:border-[#1e293b] rounded-2xl">${E.escapeHtml(tr('اسحب مهمة إلى هذا المربع', 'Drag a task here'))}</div>`;
         } else {
           listEl.innerHTML = items.map((t) => `
-            <div draggable="true" data-matrix-task="${E.escapeHtml(t.id)}" class="cursor-grab p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] flex items-center justify-between gap-2.5">
+            <div draggable="true" data-matrix-task="${E.escapeHtml(t.id)}" class="task-card-opt cursor-grab p-3.5 rounded-2xl bg-slate-50 dark:bg-[#131c31] border border-slate-200/80 dark:border-[#1e293b] flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <input type="checkbox" ${t.completed ? 'checked' : ''} data-mat-toggle="${E.escapeHtml(t.id)}" class="w-4 h-4 rounded accent-blue-600 shrink-0" />
                 <div class="min-w-0">
@@ -3327,12 +3399,25 @@
               </div>
             </div>
           `).join('');
-          listEl.querySelectorAll('[data-matrix-task]').forEach((card) => {
-            card.addEventListener('dragstart', (ev) => { draggedMatrixTaskId = card.getAttribute('data-matrix-task'); if (ev.dataTransfer) ev.dataTransfer.setData('text/plain', draggedMatrixTaskId); });
-          });
-          listEl.querySelectorAll('[data-mat-toggle]').forEach((el) => el.addEventListener('change', () => toggleTaskComplete(el.getAttribute('data-mat-toggle'))));
-          listEl.querySelectorAll('[data-mat-move]').forEach((el) => el.addEventListener('change', () => moveTaskQuadrant(el.getAttribute('data-mat-move'), el.value)));
-          listEl.querySelectorAll('[data-mat-focus]').forEach((el) => el.addEventListener('click', () => { focusOnTask(el.getAttribute('data-mat-focus')); switchMainView('split'); }));
+          if (listEl.dataset.delegatedBound !== '1') {
+            listEl.dataset.delegatedBound = '1';
+            listEl.addEventListener('dragstart', (ev) => {
+              const card = ev.target && ev.target.closest ? ev.target.closest('[data-matrix-task]') : null;
+              if (!card) return;
+              draggedMatrixTaskId = card.getAttribute('data-matrix-task');
+              if (ev.dataTransfer) ev.dataTransfer.setData('text/plain', draggedMatrixTaskId);
+            });
+            listEl.addEventListener('change', (ev) => {
+              const el = ev.target;
+              if (!el) return;
+              if (el.hasAttribute('data-mat-toggle')) toggleTaskComplete(el.getAttribute('data-mat-toggle'));
+              else if (el.hasAttribute('data-mat-move')) moveTaskQuadrant(el.getAttribute('data-mat-move'), el.value);
+            });
+            listEl.addEventListener('click', (ev) => {
+              const btn = ev.target && ev.target.closest ? ev.target.closest('[data-mat-focus]') : null;
+              if (btn) { focusOnTask(btn.getAttribute('data-mat-focus')); switchMainView('split'); }
+            });
+          }
         }
       });
 
@@ -3357,23 +3442,29 @@
       t.quadrant = newQ;
       t.priority = newQ === 'q1' ? 'p1' : newQ === 'q2' ? 'p2' : newQ === 'q3' ? 'p3' : 'p4';
       t.updatedAt = Date.now();
-      saveState();
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function clearEliminateQuadrant() {
       const q4Tasks = state.tasks.filter((t) => t.quadrant === 'q4');
       if (q4Tasks.length === 0) return;
+      const q4Ids = new Set(q4Tasks.map((t) => t.id));
+      if (state.activeTaskId && q4Ids.has(state.activeTaskId)) {
+        if (state.isTimerRunning) window.MunjizSync.stopAndFlushActiveTaskTimer();
+      }
       q4Tasks.forEach((t) => window.MunjizPro.recordDeletionTombstone(t.id, 'task'));
       state.tasks = state.tasks.filter((t) => t.quadrant !== 'q4');
-      saveState();
+      if (state.activeTaskId && q4Ids.has(state.activeTaskId)) {
+        state.activeTaskId = state.tasks[0]?.id || null;
+      }
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
       window.MunjizPro.pushUndo(`تم حذف ${q4Tasks.length} مهام من المربع 4`, `Cleared ${q4Tasks.length} Q4 tasks`, () => {
-        const ids = new Set(q4Tasks.map((x) => x.id));
-        state.deletedItems = (state.deletedItems || []).filter((d) => !ids.has(d.id));
+        state.deletedItems = (state.deletedItems || []).filter((d) => !q4Ids.has(d.id));
         state.tasks = [...state.tasks, ...q4Tasks];
-        saveState();
         renderApp();
+        window.MunjizSync.scheduleSaveAfterPaint(true);
       });
     }
 
@@ -3386,8 +3477,8 @@
       state.habitWizardMode = mode;
       document.getElementById('formBuildPositiveHabit').classList.toggle('hidden', mode !== 'build');
       document.getElementById('formBreakNegativeHabit').classList.toggle('hidden', mode === 'build');
-      document.getElementById('tabHabitModeBuild').className = mode === 'build' ? 'py-2 px-4 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow' : 'py-2 px-4 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300';
-      document.getElementById('tabHabitModeBreak').className = mode !== 'build' ? 'py-2 px-4 rounded-xl text-xs font-extrabold bg-rose-600 text-white shadow' : 'py-2 px-4 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300';
+      document.getElementById('tabHabitModeBuild').className = mode === 'build' ? 'py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow' : 'py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300';
+      document.getElementById('tabHabitModeBreak').className = mode !== 'build' ? 'py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white shadow' : 'py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300';
     }
 
     function editHabit(habitId) {
@@ -3583,10 +3674,17 @@
         `;
       }).join('');
 
-      container.querySelectorAll('[data-hab-day]').forEach((b) => b.addEventListener('click', () => toggleHabitDate(b.getAttribute('data-hab-day'), b.getAttribute('data-iso'))));
-      container.querySelectorAll('[data-hab-resist]').forEach((b) => b.addEventListener('click', () => resistNegativeHabitUrge(b.getAttribute('data-hab-resist'))));
-      container.querySelectorAll('[data-hab-edit]').forEach((b) => b.addEventListener('click', () => editHabit(b.getAttribute('data-hab-edit'))));
-      container.querySelectorAll('[data-hab-del]').forEach((b) => b.addEventListener('click', () => deleteHabit(b.getAttribute('data-hab-del'))));
+      if (container.dataset.delegatedBound !== '1') {
+        container.dataset.delegatedBound = '1';
+        container.addEventListener('click', (ev) => {
+          const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+          if (!b) return;
+          if (b.hasAttribute('data-hab-day')) toggleHabitDate(b.getAttribute('data-hab-day'), b.getAttribute('data-iso'));
+          else if (b.hasAttribute('data-hab-resist')) resistNegativeHabitUrge(b.getAttribute('data-hab-resist'));
+          else if (b.hasAttribute('data-hab-edit')) editHabit(b.getAttribute('data-hab-edit'));
+          else if (b.hasAttribute('data-hab-del')) deleteHabit(b.getAttribute('data-hab-del'));
+        });
+      }
     }
 
     function toggleHabitDate(habitId, isoDate) {
@@ -3600,8 +3698,8 @@
       h.bestStreak = Math.max(Number(h.bestStreak || 0), h.streak);
       h.updatedAt = Date.now();
       if (h.historyByDate[isoDate]) playChime('complete');
-      saveState();
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function resistNegativeHabitUrge(habitId) {
@@ -3610,9 +3708,9 @@
       h.urgesResisted = (Number(h.urgesResisted) || 0) + 1;
       h.updatedAt = Date.now();
       playChime('complete');
-      saveState();
       renderApp();
       showToast(tr(`💪 قاومت الرغبة ${h.urgesResisted} مرات!`, `💪 Resisted ${h.urgesResisted} urges!`), 'success');
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function deleteHabit(habitId) {
@@ -3620,13 +3718,13 @@
       if (idx === -1) return;
       const removed = state.habits.splice(idx, 1)[0];
       window.MunjizPro.recordDeletionTombstone(habitId, 'habit');
-      saveState();
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
       window.MunjizPro.pushUndo('تم حذف العادة', 'Habit deleted', () => {
         state.habits.splice(idx, 0, removed);
         state.deletedItems = (state.deletedItems || []).filter((d) => d.id !== habitId);
-        saveState();
         renderApp();
+        window.MunjizSync.scheduleSaveAfterPaint(true);
       });
     }
 
@@ -3661,10 +3759,20 @@
     window.closeUrgeShieldModal = closeUrgeShieldModal;
 
     // FOCUS TIMER WIDGET RENDER & CONTROLS
+    let lastTimerSelectSig = '';
     function renderFocusTimerWidget() {
       const sel = getEl('selectActiveTimerTask');
       if (sel) {
-        sel.innerHTML = state.tasks.map((t) => `<option value="${E.escapeHtml(t.id)}" ${t.id === state.activeTaskId ? 'selected' : ''}>${t.completed ? '✓ ' : '🎯 '}${E.escapeHtml(getTaskTitle(t))}</option>`).join('');
+        const nextSig = state.lang + '|' + state.tasks.map((t) => `${t.id}:${t.completed ? 1 : 0}:${getTaskTitle(t)}`).join('\x1f');
+        if (nextSig !== lastTimerSelectSig) {
+          lastTimerSelectSig = nextSig;
+          sel.innerHTML = state.tasks.length === 0
+            ? `<option value="">${E.escapeHtml(tr('لا توجد مهام حالياً', 'No tasks yet'))}</option>`
+            : state.tasks.map((t) => `<option value="${E.escapeHtml(t.id)}">${t.completed ? '✓ ' : '🎯 '}${E.escapeHtml(getTaskTitle(t))}</option>`).join('');
+        }
+        if (state.activeTaskId && sel.value !== state.activeTaskId) {
+          sel.value = state.activeTaskId;
+        }
       }
       const activeTask = state.tasks.find((t) => t.id === state.activeTaskId) || state.tasks[0];
       const badge = getEl('lblActiveTaskBadgeInTimer');
@@ -3686,13 +3794,18 @@
       }
 
       const btnCd = getEl('btnModeCountdown'), btnPo = getEl('btnModePomodoro'), btnSw = getEl('btnModeStopwatch');
-      const activeModeCls = 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-md transition';
-      const inactiveModeCls = 'flex-1 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+      const activeModeCls = 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-md transition-colors';
+      const inactiveModeCls = 'flex-1 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-colors';
       if (btnCd) btnCd.className = state.timerMode === 'countdown' ? activeModeCls : inactiveModeCls;
       if (btnPo) btnPo.className = state.timerMode === 'pomodoro' ? activeModeCls : inactiveModeCls;
       if (btnSw) btnSw.className = state.timerMode === 'stopwatch' ? activeModeCls : inactiveModeCls;
 
       const isRunning = Boolean(state.isTimerRunning && window.mainTimerInterval);
+      const liveDot = getEl('timerWidgetLiveDot');
+      const dockDot = getEl('dockLiveDot');
+      if (liveDot) liveDot.className = isRunning ? 'w-2.5 h-2.5 rounded-full bg-emerald-400' : 'w-2.5 h-2.5 rounded-full bg-blue-500';
+      if (dockDot) dockDot.className = isRunning ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-blue-500';
+
       const isPausedMidway = !isRunning && state.timerMode !== 'stopwatch' && Number(state.countdownRemainingSec) > 0 && Number(state.countdownRemainingSec) < Number(state.countdownTotalSec || 2700);
       const playLbl = getEl('lblTimerPlayPause'), playIcon = getEl('iconTimerPlayPause'), dockPlay = getEl('dockBtnPlayPause');
       if (playIcon) playIcon.textContent = isRunning ? '⏸' : '▶';
@@ -3711,7 +3824,15 @@
                 <span dir="auto" class="bidi-aware ${s.done ? 'line-through text-slate-500' : 'text-slate-200'}">${E.escapeHtml(getSubtaskText(s))}</span>
               </label>
             `).join('');
-        subList.querySelectorAll('[data-w-sub-task]').forEach((el) => el.addEventListener('change', () => toggleSubtask(el.getAttribute('data-w-sub-task'), el.getAttribute('data-w-sub-id'))));
+        if (subList.dataset.delegatedBound !== '1') {
+          subList.dataset.delegatedBound = '1';
+          subList.addEventListener('change', (ev) => {
+            const el = ev.target;
+            if (el && el.hasAttribute('data-w-sub-task')) {
+              toggleSubtask(el.getAttribute('data-w-sub-task'), el.getAttribute('data-w-sub-id'));
+            }
+          });
+        }
       }
 
       window.MunjizSync.updateTimerTickDOMOnly(activeTask);
@@ -3738,8 +3859,8 @@
           state.countdownTotalSec = sec; state.countdownRemainingSec = sec;
         }
       }
-      saveState();
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
     window.focusOnTask = focusOnTask;
 
@@ -3757,8 +3878,8 @@
         const sec = activeTask ? (Number(activeTask.durationMins) || 45) * 60 : 2700;
         state.countdownTotalSec = sec; state.countdownRemainingSec = sec;
       }
-      saveState();
-      renderApp();
+      renderFocusTimerWidget();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function setTimerPresetMinutes(mins) {
@@ -3767,8 +3888,8 @@
       state.timerMode = 'countdown';
       state.countdownTotalSec = sec;
       state.countdownRemainingSec = sec;
-      saveState();
-      renderApp();
+      renderFocusTimerWidget();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function resetTimer() {
@@ -3782,8 +3903,8 @@
       } else {
         state.countdownRemainingSec = activeTask ? (Number(activeTask.durationMins) || 45) * 60 : (state.countdownTotalSec || 2700);
       }
-      saveState();
-      renderApp();
+      renderFocusTimerWidget();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function completeActiveTaskFromWidget() { if (state.activeTaskId) toggleTaskComplete(state.activeTaskId); }
@@ -3810,8 +3931,8 @@
           showToast(tr('🎉 تم إنجاز المهمة بنجاح!', '🎉 Task completed!'), 'success');
         }
       }
-      saveState();
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
     window.toggleTaskComplete = toggleTaskComplete;
 
@@ -3822,23 +3943,26 @@
       st.done = !st.done;
       t.updatedAt = Date.now();
       if (st.done) playChime('tick');
-      saveState();
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
     }
 
     function deleteTask(taskId) {
       const idx = state.tasks.findIndex((t) => t.id === taskId);
       if (idx === -1) return;
+      if (state.isTimerRunning && state.activeTaskId === taskId) {
+        window.MunjizSync.stopAndFlushActiveTaskTimer();
+      }
       const removed = state.tasks.splice(idx, 1)[0];
       if (state.activeTaskId === taskId) state.activeTaskId = state.tasks[0]?.id || null;
       window.MunjizPro.recordDeletionTombstone(taskId, 'task');
-      saveState();
       renderApp();
+      window.MunjizSync.scheduleSaveAfterPaint(true);
       window.MunjizPro.pushUndo('تم حذف المهمة', 'Task deleted', () => {
         state.tasks.splice(idx, 0, removed);
         state.deletedItems = (state.deletedItems || []).filter((d) => d.id !== taskId);
-        saveState();
         renderApp();
+        window.MunjizSync.scheduleSaveAfterPaint(true);
       });
     }
 
@@ -3863,7 +3987,7 @@
     function openTaskModal(taskId = null, prefill = {}) {
       const overlay = document.getElementById('taskModalOverlay');
       if (!overlay) return;
-      renderCategoriesFilter();
+      renderCategoriesFilter(true);
       const projSel = document.getElementById('modalProjectId');
       if (projSel) {
         projSel.innerHTML = `<option value="">${E.escapeHtml(tr('بدون مشروع', 'No Project'))}</option>` +
@@ -4110,6 +4234,7 @@
         if (parsed && typeof parsed === 'object') {
           window.MunjizSync.hydrateWorkspaceIntoState(parsed, _defaults);
           saveState(true);
+          applyNavigationDomOnly();
           applyThemeAndDir();
           renderApp();
           closeDriveModal();

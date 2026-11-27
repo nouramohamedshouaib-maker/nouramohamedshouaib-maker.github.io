@@ -496,6 +496,7 @@
       else kanbanStatus = 'todo';
     }
     if (completed && kanbanStatus !== 'done') kanbanStatus = 'done';
+    if (!completed && kanbanStatus === 'done') kanbanStatus = 'todo';
 
     const subtasks = Array.isArray(t.subtasks)
       ? t.subtasks.map((s) => {
@@ -1005,21 +1006,26 @@
 
     const conflictIds = new Set();
     const freeGaps = [];
+    let maxEndM = -1;
+    let maxEndTask = null;
     for (let i = 0; i < dayTasks.length; i++) {
       const curr = dayTasks[i];
       if (i > 0) {
-        const prev = dayTasks[i - 1];
-        if (curr.startM < prev.endM) {
-          conflictIds.add(prev.task.id);
+        if (curr.startM < maxEndM) {
+          if (maxEndTask) conflictIds.add(maxEndTask.id);
           conflictIds.add(curr.task.id);
-        } else if (curr.startM - prev.endM >= 25) {
+        } else if (curr.startM - maxEndM >= 25) {
           freeGaps.push({
-            afterTaskId: prev.task.id,
-            startStr: minsToTimeStr(prev.endM),
+            afterTaskId: maxEndTask ? maxEndTask.id : dayTasks[i - 1].task.id,
+            startStr: minsToTimeStr(maxEndM),
             endStr: minsToTimeStr(curr.startM),
-            gapMins: curr.startM - prev.endM
+            gapMins: curr.startM - maxEndM
           });
         }
+      }
+      if (curr.endM > maxEndM) {
+        maxEndM = curr.endM;
+        maxEndTask = curr.task;
       }
     }
 
@@ -1085,6 +1091,8 @@
             durationMins: Number(t.durationMins || 0),
             trackedSeconds: Number(t.trackedSeconds || 0),
             notes: t.notes || '',
+            notesAr: t.notesAr || '',
+            notesEn: t.notesEn || '',
             tags: Array.isArray(t.tags) ? t.tags : [],
             recurrence: t.recurrence || 'none',
             dependsOn: Array.isArray(t.dependsOn) ? t.dependsOn : [],
@@ -1099,6 +1107,8 @@
             nameAr: p.nameAr,
             nameEn: p.nameEn,
             description: p.description || '',
+            descriptionAr: p.descriptionAr || '',
+            descriptionEn: p.descriptionEn || '',
             color: p.color,
             icon: p.icon,
             status: p.status,
@@ -1116,6 +1126,8 @@
             titleAr: g.titleAr,
             titleEn: g.titleEn,
             description: g.description || '',
+            descriptionAr: g.descriptionAr || '',
+            descriptionEn: g.descriptionEn || '',
             area: g.area,
             horizon: g.horizon,
             targetDate: g.targetDate,
@@ -1136,14 +1148,23 @@
             anchor: h.anchor,
             anchorEn: h.anchorEn,
             identity: h.identity,
+            identityEn: h.identityEn,
             law1Obvious: h.law1Obvious,
+            law1ObviousEn: h.law1ObviousEn,
             law2Attractive: h.law2Attractive,
+            law2AttractiveEn: h.law2AttractiveEn,
             law3Easy: h.law3Easy,
+            law3EasyEn: h.law3EasyEn,
             law4Satisfying: h.law4Satisfying,
+            law4SatisfyingEn: h.law4SatisfyingEn,
             replacement: h.replacement,
+            replacementEn: h.replacementEn,
             law1Invisible: h.law1Invisible,
+            law1InvisibleEn: h.law1InvisibleEn,
             law3Difficult: h.law3Difficult,
+            law3DifficultEn: h.law3DifficultEn,
             law4Unsatisfying: h.law4Unsatisfying,
+            law4UnsatisfyingEn: h.law4UnsatisfyingEn,
             targetPerWeek: Number(h.targetPerWeek || 7),
             streak: Number(h.streak || 0),
             bestStreak: Number(h.bestStreak || 0),
@@ -1266,8 +1287,16 @@
       .sort((a, b) => Number(b.endedAt || 0) - Number(a.endedAt || 0))
       .slice(0, 500);
 
-    // Merge dailyReflections by date
-    const mergedReflections = Object.assign({}, cloudData.dailyReflections || {}, localState.dailyReflections || {});
+    // Merge dailyReflections by date, preferring the newer completedAt per date
+    const mergedReflections = Object.assign({}, cloudData.dailyReflections || {});
+    const localRefs = localState.dailyReflections || {};
+    Object.keys(localRefs).forEach((dateKey) => {
+      const cRef = mergedReflections[dateKey];
+      const lRef = localRefs[dateKey];
+      if (!cRef || Number((lRef && lRef.completedAt) || 0) >= Number((cRef && cRef.completedAt) || 0)) {
+        mergedReflections[dateKey] = lRef;
+      }
+    });
 
     const cloudRevTs = Number((cloudData.weeklyReview && cloudData.weeklyReview.lastCompletedAt) || 0);
     const localRevTs = Number((localState.weeklyReview && localState.weeklyReview.lastCompletedAt) || 0);

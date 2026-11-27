@@ -630,3 +630,50 @@ test('Quick-close local dirty outbox edits are never overwritten even if cloud t
   assert.ok(uploadedSnapshot && uploadedSnapshot.tasks.some((t) => t.id === 't_quick_close'));
 });
 
+test('Bilingual signature tracking, nested schedule overlap, kanban normalization & reflection merge', () => {
+  // 1. normalizeTask fixes !completed && kanbanStatus === 'done'
+  const norm = E.normalizeTask({ id: 'k1', title: 'Incomplete', completed: false, kanbanStatus: 'done' });
+  assert.equal(norm.kanbanStatus, 'todo');
+
+  // 2. computeCoreDataSignature detects English-only edits on task notes, project/goal descriptions, and habit laws
+  const defs = E.buildDefaultData('2026-11-27');
+  const baseState = {
+    tasks: defs.defaultTasks.map((t) => ({ ...t })),
+    projects: defs.defaultProjects.map((p) => ({ ...p })),
+    goals: defs.defaultGoals.map((g) => ({ ...g })),
+    habits: defs.defaultHabits.map((h) => ({ ...h })),
+    categories: defs.defaultCategories
+  };
+  const sigBase = E.computeCoreDataSignature(baseState);
+
+  const s1 = JSON.parse(JSON.stringify(baseState));
+  s1.tasks[0].notesEn = 'Updated English notes';
+  assert.notEqual(E.computeCoreDataSignature(s1), sigBase);
+
+  const s2 = JSON.parse(JSON.stringify(baseState));
+  s2.projects[0].descriptionEn = 'Updated English project desc';
+  assert.notEqual(E.computeCoreDataSignature(s2), sigBase);
+
+  const s3 = JSON.parse(JSON.stringify(baseState));
+  s3.habits[0].law1ObviousEn = 'Updated English habit cue';
+  assert.notEqual(E.computeCoreDataSignature(s3), sigBase);
+
+  // 3. Nested long-block overlap: A(09:00-12:00), B(09:30-10:00), C(10:30-11:00) -> all conflict, 0 free gaps
+  const tA = E.normalizeTask({ id: 'longA', dueDate: '2026-11-27', startTime: '09:00', endTime: '12:00', durationMins: 180 });
+  const tB = E.normalizeTask({ id: 'shortB', dueDate: '2026-11-27', startTime: '09:30', endTime: '10:00', durationMins: 30 });
+  const tC = E.normalizeTask({ id: 'shortC', dueDate: '2026-11-27', startTime: '10:30', endTime: '11:00', durationMins: 30 });
+  const nested = E.analyzeDailySchedule([tA, tB, tC], '2026-11-27');
+  assert.equal(nested.conflictIds.has('longA'), true);
+  assert.equal(nested.conflictIds.has('shortB'), true);
+  assert.equal(nested.conflictIds.has('shortC'), true);
+  assert.equal(nested.freeGaps.length, 0);
+
+  // 4. mergeWorkspaces keeps newer dailyReflection per date by completedAt
+  const merged = E.mergeWorkspaces(
+    { lastSaved: 5000, dailyReflections: { '2026-11-27': { energy: 5, highlight: 'Cloud newer', completedAt: 9000 } } },
+    { lastSaved: 6000, dailyReflections: { '2026-11-27': { energy: 2, highlight: 'Local older', completedAt: 4000 } } }
+  );
+  assert.equal(merged.dailyReflections['2026-11-27'].highlight, 'Cloud newer');
+});
+
+

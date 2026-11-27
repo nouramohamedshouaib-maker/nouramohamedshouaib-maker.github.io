@@ -893,8 +893,11 @@ function doPost(e) {
       selectedStatusFilter: prevState.selectedStatusFilter,
       selectedProjectFilter: prevState.selectedProjectFilter,
       selectedPriorityFilter: prevState.selectedPriorityFilter,
-      activeGtdTab: prevState.activeGtdTab,
-      activeGtdContext: prevState.activeGtdContext
+      selectedGtdTab: prevState.selectedGtdTab,
+      selectedGtdContextFilter: prevState.selectedGtdContextFilter,
+      selectedHabitTypeFilter: prevState.selectedHabitTypeFilter,
+      habitWizardMode: prevState.habitWizardMode,
+      weeklyPlannerOffset: prevState.weeklyPlannerOffset
     } : null;
     const preservedPrefs = preserveRecentUiPrefs ? {
       lang: prevState.lang,
@@ -948,7 +951,7 @@ function doPost(e) {
         root.applyThemeAndDir();
       }
       if (typeof root.renderApp === 'function') root.renderApp();
-      updateSyncStatusBadge('synced_cloud');
+      updateSyncStatusBadge((isAppsScriptConfigured() && !isOAuthTokenValid()) ? 'synced_perpetual' : 'synced_cloud');
 
       const statusEl = document.getElementById('driveModalStatusText');
       if (statusEl) {
@@ -1272,7 +1275,10 @@ function doPost(e) {
     } catch (err) {
       lastSyncError = err && err.message ? err.message : 'Restore failed';
       console.warn('[MunjizSync] Restore error:', err);
-      updateSyncStatusBadge(root.diskFileHandle ? 'synced_disk' : 'saved_local');
+      const fallbackBadge = root.diskFileHandle
+        ? 'synced_disk'
+        : ((hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0) ? 'offline_queued' : 'saved_local');
+      updateSyncStatusBadge(fallbackBadge);
       return false;
     }
   }
@@ -1371,7 +1377,10 @@ function doPost(e) {
     } catch (err) {
       lastSyncError = err && err.message ? err.message : 'Reconcile error';
       console.warn('[MunjizSync] Smart reconcile error:', err);
-      updateSyncStatusBadge(root.diskFileHandle ? 'synced_disk' : 'saved_local');
+      const fallbackBadge = root.diskFileHandle
+        ? 'synced_disk'
+        : ((hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0) ? 'offline_queued' : 'saved_local');
+      updateSyncStatusBadge(fallbackBadge);
       return false;
     }
   }
@@ -1633,7 +1642,7 @@ function doPost(e) {
         </div>
         <div class="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200/70 dark:border-[#1e293b]">
           <div class="text-xs text-slate-400">${E.escapeHtml(isAr ? 'عناصر النسخة' : 'Workspace Items')}</div>
-          <div class="text-sm font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${root.state.tasks.length}T • ${(root.state.projects || []).length}P • ${(root.state.goals || []).length}G</div>
+          <div class="text-sm font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">${isAr ? `${root.state.tasks.length} م • ${(root.state.projects || []).length} ش • ${(root.state.goals || []).length} هـ` : `${root.state.tasks.length}T • ${(root.state.projects || []).length}P • ${(root.state.goals || []).length}G`}</div>
         </div>
       `;
     }
@@ -1653,7 +1662,7 @@ function doPost(e) {
 
     if (lbl && dot) {
       if (activeStatus === 'syncing_cloud') {
-        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500';
         lbl.textContent = isAr ? '☁️ جاري المزامنة...' : '☁️ Syncing...';
       } else if (activeStatus === 'synced_perpetual' || ((activeStatus === 'synced_cloud' || activeStatus === 'saved_local') && perp && !isOAuthTokenValid())) {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
@@ -1666,17 +1675,20 @@ function doPost(e) {
       } else if (activeStatus === 'synced_disk') {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         lbl.textContent = isAr ? `💾 محفوظ بالقرص ✓` : `💾 Disk Synced ✓`;
+      } else if (activeStatus === 'disk_needs_permission') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        lbl.textContent = isAr ? '💾 اضغط لتأكيد إذن ملف القرص' : '💾 Confirm Disk File Access';
       } else if (activeStatus === 'resume_needed' || (!perp && !isOAuthTokenValid() && navigator.onLine && hasSavedGoogleConnection() && (activeStatus === 'offline_queued' || activeStatus === 'saved_local'))) {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         const hasQ = hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0 || hasRealUserEditsInCurrentSession;
         lbl.textContent = hasQ
           ? (isAr ? `🔄 اضغط لتجديد المزامنة (${shortName || 'Google'})` : `🔄 Click to Re-Sync (${shortName || 'Google'})`)
           : (isAr ? `🔄 تجديد جلسة (${shortName || 'Google'})` : `🔄 Reconnect (${shortName || 'Google'})`);
       } else if (activeStatus === 'offline_queued') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         lbl.textContent = isAr ? '📦 محفوظ محلياً (بانتظار الرفع)' : '📦 Saved Locally (Queued)';
       } else if (!isOAuthTokenValid() && email) {
-        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500';
         lbl.textContent = isAr ? `🔄 استئناف (${shortName})` : `🔄 Resume (${shortName})`;
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-blue-500';
@@ -1689,6 +1701,10 @@ function doPost(e) {
         modalStatus.textContent = isAr
           ? `💾 المزامنة المباشرة مع ملف القرص نشطة ✓ (آخر كتابة: ${timeStr})`
           : `💾 Live Disk File Auto-Sync Active ✓ (Last write: ${timeStr})`;
+      } else if (activeStatus === 'disk_needs_permission') {
+        modalStatus.textContent = isAr
+          ? '💾 ملف القرص المرتبط يحتاج إعادة تأكيد صلاحية الكتابة — اضغط "🔗 ربط ملف قرص".'
+          : '💾 Linked disk file needs write permission — click "🔗 Link Disk File".';
       } else if (activeStatus === 'syncing_cloud') {
         modalStatus.textContent = isAr
           ? '☁️ جاري المزامنة السحابية مع Google Drive...'
@@ -1731,22 +1747,31 @@ function doPost(e) {
     const st = root.state;
     if (!st) return;
 
-    if (!isInternalStateLoadOrRestore && !isBootstrappingApp && hasFinishedInitialLocalLoad) {
-      localMutationEpoch += 1;
-      lastLocalUiMutationAt = Date.now();
-    }
-
-    const currentSig = E.computeCoreDataSignature(st);
-    const didCoreDataChange = lastSavedDataSignature !== null && currentSig !== lastSavedDataSignature;
-
-    const isInternalOrUiOnly =
+    const isExplicitUiNavOnly =
       triggerExternalAutoSync === 'INTERNAL_NO_SYNC' ||
       triggerExternalAutoSync === false ||
       isInternalStateLoadOrRestore ||
       isBootstrappingApp ||
       !hasFinishedInitialLocalLoad ||
-      (isUiNavigationOnly && !didCoreDataChange) ||
-      !didCoreDataChange;
+      isUiNavigationOnly;
+
+    if (isExplicitUiNavOnly) {
+      if (hasFinishedInitialLocalLoad && !isInternalStateLoadOrRestore && !isBootstrappingApp) {
+        const lightSnapJson = JSON.stringify(Object.assign({}, st, {
+          id: 'primary_workspace',
+          isTimerRunning: false
+        }));
+        safeLocalSetRaw(LOCAL_FALLBACK_KEY, lightSnapJson);
+      }
+      return;
+    }
+
+    localMutationEpoch += 1;
+    lastLocalUiMutationAt = Date.now();
+
+    const currentSig = E.computeCoreDataSignature(st);
+    const didCoreDataChange = lastSavedDataSignature !== null && currentSig !== lastSavedDataSignature;
+    const isInternalOrUiOnly = !didCoreDataChange;
 
     if (!isInternalOrUiOnly) {
       const now = Date.now();
@@ -1761,7 +1786,6 @@ function doPost(e) {
       id: 'primary_workspace',
       isTimerRunning: false
     }));
-    const cleanSnapshot = JSON.parse(snapshotJson);
 
     if (hasFinishedInitialLocalLoad) {
       safeLocalSetRaw(LOCAL_FALLBACK_KEY, snapshotJson);
@@ -1775,6 +1799,7 @@ function doPost(e) {
       }
     }
 
+    const cleanSnapshot = JSON.parse(snapshotJson);
     if (hasFinishedInitialLocalLoad) {
       await idbPutRecord(cleanSnapshot);
     }
@@ -1805,7 +1830,7 @@ function doPost(e) {
       } else {
         saveState(triggerExternalAutoSync);
       }
-    }, 0);
+    }, isUiOnlyNav ? 140 : 20);
   }
 
   function scheduleExternalAutoSync(immediate) {
@@ -1896,13 +1921,19 @@ function doPost(e) {
           selectedStatusFilter: curState.selectedStatusFilter,
           selectedProjectFilter: curState.selectedProjectFilter,
           selectedPriorityFilter: curState.selectedPriorityFilter,
-          activeGtdTab: curState.activeGtdTab,
-          activeGtdContext: curState.activeGtdContext,
+          selectedGtdTab: curState.selectedGtdTab,
+          selectedGtdContextFilter: curState.selectedGtdContextFilter,
+          selectedHabitTypeFilter: curState.selectedHabitTypeFilter,
+          habitWizardMode: curState.habitWizardMode,
+          weeklyPlannerOffset: curState.weeklyPlannerOffset,
           zenMode: Boolean(curState.zenMode)
         };
         const prevVisualKey = `${curState.lang}|${curState.theme}|${curState.textAlignMode}`;
 
-        hydrateWorkspaceIntoState(incoming, E.buildDefaultData());
+        const resolvedPayload = (hasLocalDirtyEdits || hasRealUserEditsInCurrentSession)
+          ? E.mergeWorkspaces(incoming, curState)
+          : incoming;
+        hydrateWorkspaceIntoState(resolvedPayload, E.buildDefaultData());
         Object.keys(preservedNav).forEach((k) => {
           if (preservedNav[k] !== undefined) root.state[k] = preservedNav[k];
         });
@@ -2154,6 +2185,7 @@ function doPost(e) {
       root.mainTimerInterval = null;
     }
 
+    let timerTickCounter = 0;
     root.mainTimerInterval = setInterval(() => {
       if (!st.isTimerRunning) {
         clearInterval(root.mainTimerInterval);
@@ -2161,6 +2193,7 @@ function doPost(e) {
         return;
       }
 
+      timerTickCounter += 1;
       const now = Date.now();
       const rawDelta = Math.round((now - (lastTickWallClock || now - 1000)) / 1000);
       const deltaSec = Math.max(1, Math.min(3600, rawDelta));
@@ -2219,7 +2252,8 @@ function doPost(e) {
         }
       }
 
-      persistLiveTimerCheckpoint(false);
+      // Only write the tiny ~180-byte live timer checkpoint each tick; mirror full workspace every 30s (or on pause/stop/unload)
+      persistLiveTimerCheckpoint(false, (timerTickCounter % 30) !== 0);
       updateTimerTickDOMOnly(activeTask);
     }, 1000);
 

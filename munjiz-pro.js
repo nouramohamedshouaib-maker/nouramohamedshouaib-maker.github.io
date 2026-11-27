@@ -117,7 +117,7 @@
             const subs = t.subtasks || [];
             const subDone = subs.filter((s) => s.done).length;
             return `
-              <div draggable="true" data-kanban-task-id="${t.id}" class="kanban-card cursor-grab active:cursor-grabbing p-4 rounded-2xl bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] hover:border-blue-500/50 shadow-sm space-y-2.5 transition">
+              <div draggable="true" data-kanban-task-id="${t.id}" class="kanban-card task-card-opt cursor-grab active:cursor-grabbing p-4 rounded-2xl bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] hover:border-blue-500/50 shadow-sm space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-start gap-2 min-w-0">
                     <input type="checkbox" ${t.completed ? 'checked' : ''} data-action="toggle-complete" data-task-id="${t.id}" class="mt-1 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
@@ -165,47 +165,57 @@
   }
 
   function bindKanbanEvents(container) {
-    container.querySelectorAll('[data-kanban-task-id]').forEach((card) => {
-      card.addEventListener('dragstart', (ev) => {
-        draggedTaskId = card.getAttribute('data-kanban-task-id');
-        if (ev.dataTransfer) ev.dataTransfer.setData('text/plain', draggedTaskId);
-        card.classList.add('opacity-60');
-      });
-      card.addEventListener('dragend', () => {
-        draggedTaskId = null;
-        card.classList.remove('opacity-60');
-      });
-    });
+    if (container.dataset.delegatedBound === '1') return;
+    container.dataset.delegatedBound = '1';
 
-    container.querySelectorAll('[data-kanban-col]').forEach((colEl) => {
-      colEl.addEventListener('dragover', (ev) => {
-        ev.preventDefault();
-        colEl.classList.add('ring-2', 'ring-blue-500/50');
-      });
-      colEl.addEventListener('dragleave', () => {
-        colEl.classList.remove('ring-2', 'ring-blue-500/50');
-      });
-      colEl.addEventListener('drop', (ev) => {
-        ev.preventDefault();
-        colEl.classList.remove('ring-2', 'ring-blue-500/50');
-        const id = draggedTaskId || (ev.dataTransfer && ev.dataTransfer.getData('text/plain'));
-        const newStatus = colEl.getAttribute('data-kanban-col');
-        if (id && newStatus) moveTaskKanbanStatus(id, newStatus);
-      });
+    container.addEventListener('dragstart', (ev) => {
+      const card = ev.target && ev.target.closest ? ev.target.closest('[data-kanban-task-id]') : null;
+      if (!card) return;
+      draggedTaskId = card.getAttribute('data-kanban-task-id');
+      if (ev.dataTransfer) ev.dataTransfer.setData('text/plain', draggedTaskId);
+      card.classList.add('opacity-60');
     });
-
-    container.querySelectorAll('[data-action]').forEach((el) => {
+    container.addEventListener('dragend', (ev) => {
+      const card = ev.target && ev.target.closest ? ev.target.closest('[data-kanban-task-id]') : null;
+      draggedTaskId = null;
+      if (card) card.classList.remove('opacity-60');
+    });
+    container.addEventListener('dragover', (ev) => {
+      const colEl = ev.target && ev.target.closest ? ev.target.closest('[data-kanban-col]') : null;
+      if (!colEl) return;
+      ev.preventDefault();
+      colEl.classList.add('ring-2', 'ring-blue-500/50');
+    });
+    container.addEventListener('dragleave', (ev) => {
+      const colEl = ev.target && ev.target.closest ? ev.target.closest('[data-kanban-col]') : null;
+      if (colEl && !colEl.contains(ev.relatedTarget)) {
+        colEl.classList.remove('ring-2', 'ring-blue-500/50');
+      }
+    });
+    container.addEventListener('drop', (ev) => {
+      const colEl = ev.target && ev.target.closest ? ev.target.closest('[data-kanban-col]') : null;
+      if (!colEl) return;
+      ev.preventDefault();
+      colEl.classList.remove('ring-2', 'ring-blue-500/50');
+      const id = draggedTaskId || (ev.dataTransfer && ev.dataTransfer.getData('text/plain'));
+      const newStatus = colEl.getAttribute('data-kanban-col');
+      if (id && newStatus) moveTaskKanbanStatus(id, newStatus);
+    });
+    container.addEventListener('click', (ev) => {
+      const el = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+      if (!el) return;
       const action = el.getAttribute('data-action');
       const taskId = el.getAttribute('data-task-id');
-      if (action === 'toggle-complete') {
-        el.addEventListener('change', () => root.toggleTaskComplete(taskId));
-      } else if (action === 'edit-task') {
-        el.addEventListener('click', () => root.openTaskModal(taskId));
-      } else if (action === 'focus-task') {
-        el.addEventListener('click', () => root.focusOnTask(taskId));
-      } else if (action === 'move-kanban') {
-        el.addEventListener('change', (ev) => moveTaskKanbanStatus(taskId, ev.target.value));
-      }
+      if (action === 'edit-task') root.openTaskModal(taskId);
+      else if (action === 'focus-task') root.focusOnTask(taskId);
+    });
+    container.addEventListener('change', (ev) => {
+      const el = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+      if (!el) return;
+      const action = el.getAttribute('data-action');
+      const taskId = el.getAttribute('data-task-id');
+      if (action === 'toggle-complete') root.toggleTaskComplete(taskId);
+      else if (action === 'move-kanban') moveTaskKanbanStatus(taskId, el.value);
     });
   }
 
@@ -226,8 +236,9 @@
     }
     if (newStatus === 'review' && t.gtdList === 'next') t.gtdList = 'waiting';
     if (newStatus === 'todo' && t.gtdList === 'inbox') t.gtdList = 'next';
-    root.saveState();
     root.renderApp();
+    if (root.MunjizSync && root.MunjizSync.scheduleSaveAfterPaint) root.MunjizSync.scheduleSaveAfterPaint(true);
+    else root.saveState();
   }
 
   function renderWeeklyPlanner() {
@@ -295,7 +306,7 @@
                   <div class="text-sm font-extrabold ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-white'}">${E.escapeHtml(dayName)} ${isToday ? '⭐' : ''}</div>
                   <div class="text-xs font-mono text-slate-400">${E.escapeHtml(iso.slice(5))}</div>
                 </div>
-                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#0e1525] text-slate-500">${Math.round(totalMins / 60 * 10) / 10}h</span>
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#0e1525] text-slate-500">${Math.round(totalMins / 60 * 10) / 10}${tr('س', 'h')}</span>
               </div>
               <div class="space-y-2 flex-1">
                 ${dayTasks.length === 0
@@ -321,35 +332,53 @@
 
     container.innerHTML = `<div class="bg-white dark:bg-[#0e1525] border border-slate-200/90 dark:border-[#1e293b] rounded-3xl p-6 shadow-sm space-y-5">${headerHtml}${unscheduledHtml}${gridHtml}</div>`;
 
-    document.getElementById('btnWeekPrev')?.addEventListener('click', () => {
-      root.state.weeklyPlannerOffset = offset - 1;
-      renderWeeklyPlanner();
-    });
-    document.getElementById('btnWeekToday')?.addEventListener('click', () => {
-      root.state.weeklyPlannerOffset = 0;
-      renderWeeklyPlanner();
-    });
-    document.getElementById('btnWeekNext')?.addEventListener('click', () => {
-      root.state.weeklyPlannerOffset = offset + 1;
-      renderWeeklyPlanner();
-    });
-
-    container.querySelectorAll('[data-week-task-id]').forEach((el) => {
-      el.addEventListener('dragstart', (ev) => {
+    if (container.dataset.delegatedBound !== '1') {
+      container.dataset.delegatedBound = '1';
+      container.addEventListener('click', (ev) => {
+        const tgt = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+        if (!tgt) return;
+        const curOff = Number(root.state.weeklyPlannerOffset || 0);
+        if (tgt.id === 'btnWeekPrev') { root.state.weeklyPlannerOffset = curOff - 1; renderWeeklyPlanner(); return; }
+        if (tgt.id === 'btnWeekToday') { root.state.weeklyPlannerOffset = 0; renderWeeklyPlanner(); return; }
+        if (tgt.id === 'btnWeekNext') { root.state.weeklyPlannerOffset = curOff + 1; renderWeeklyPlanner(); return; }
+        const schedId = tgt.getAttribute('data-schedule-today');
+        if (schedId) {
+          const t = root.state.tasks.find((x) => x.id === schedId);
+          if (t) {
+            t.dueDate = E.getLocalIsoDate();
+            t.updatedAt = Date.now();
+            root.renderApp();
+            if (root.MunjizSync && root.MunjizSync.scheduleSaveAfterPaint) root.MunjizSync.scheduleSaveAfterPaint(true);
+            else root.saveState();
+          }
+          return;
+        }
+        const focusId = tgt.getAttribute('data-week-focus');
+        if (focusId) root.focusOnTask(focusId);
+      });
+      container.addEventListener('change', (ev) => {
+        const chk = ev.target && ev.target.closest ? ev.target.closest('[data-week-toggle]') : null;
+        if (chk) root.toggleTaskComplete(chk.getAttribute('data-week-toggle'));
+      });
+      container.addEventListener('dragstart', (ev) => {
+        const el = ev.target && ev.target.closest ? ev.target.closest('[data-week-task-id]') : null;
+        if (!el) return;
         draggedTaskId = el.getAttribute('data-week-task-id');
         if (ev.dataTransfer) ev.dataTransfer.setData('text/plain', draggedTaskId);
       });
-    });
-
-    container.querySelectorAll('[data-week-day]').forEach((dayEl) => {
-      dayEl.addEventListener('dragover', (ev) => {
+      container.addEventListener('dragover', (ev) => {
+        const dayEl = ev.target && ev.target.closest ? ev.target.closest('[data-week-day]') : null;
+        if (!dayEl) return;
         ev.preventDefault();
         dayEl.classList.add('ring-2', 'ring-blue-500');
       });
-      dayEl.addEventListener('dragleave', () => {
-        dayEl.classList.remove('ring-2', 'ring-blue-500');
+      container.addEventListener('dragleave', (ev) => {
+        const dayEl = ev.target && ev.target.closest ? ev.target.closest('[data-week-day]') : null;
+        if (dayEl && !dayEl.contains(ev.relatedTarget)) dayEl.classList.remove('ring-2', 'ring-blue-500');
       });
-      dayEl.addEventListener('drop', (ev) => {
+      container.addEventListener('drop', (ev) => {
+        const dayEl = ev.target && ev.target.closest ? ev.target.closest('[data-week-day]') : null;
+        if (!dayEl) return;
         ev.preventDefault();
         dayEl.classList.remove('ring-2', 'ring-blue-500');
         const id = draggedTaskId || (ev.dataTransfer && ev.dataTransfer.getData('text/plain'));
@@ -358,33 +387,13 @@
         if (t && newIso) {
           t.dueDate = newIso;
           t.updatedAt = Date.now();
-          root.saveState();
           root.renderApp();
           root.showToast(tr(`📅 تم نقل المهمة إلى ${newIso}`, `📅 Rescheduled to ${newIso}`), 'info');
+          if (root.MunjizSync && root.MunjizSync.scheduleSaveAfterPaint) root.MunjizSync.scheduleSaveAfterPaint(true);
+          else root.saveState();
         }
       });
-    });
-
-    container.querySelectorAll('[data-schedule-today]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-schedule-today');
-        const t = root.state.tasks.find((x) => x.id === id);
-        if (t) {
-          t.dueDate = todayIso;
-          t.updatedAt = Date.now();
-          root.saveState();
-          root.renderApp();
-        }
-      });
-    });
-
-    container.querySelectorAll('[data-week-toggle]').forEach((chk) => {
-      chk.addEventListener('change', () => root.toggleTaskComplete(chk.getAttribute('data-week-toggle')));
-    });
-
-    container.querySelectorAll('[data-week-focus]').forEach((btn) => {
-      btn.addEventListener('click', () => root.focusOnTask(btn.getAttribute('data-week-focus')));
-    });
+    }
   }
 
   /* ========================================================================
@@ -519,17 +528,22 @@
       `;
     }).join('');
 
-    container.querySelectorAll('[data-proj-edit]').forEach((b) => b.addEventListener('click', () => openProjectModal(b.getAttribute('data-proj-edit'))));
-    container.querySelectorAll('[data-proj-del]').forEach((b) => b.addEventListener('click', () => deleteProject(b.getAttribute('data-proj-del'))));
-    container.querySelectorAll('[data-proj-add-task]').forEach((b) => b.addEventListener('click', () => {
-      root.openTaskModal(null, { projectId: b.getAttribute('data-proj-add-task') });
-    }));
-    container.querySelectorAll('[data-proj-open-tasks]').forEach((b) => b.addEventListener('click', () => {
-      root.state.selectedProjectFilter = b.getAttribute('data-proj-open-tasks');
-      root.switchMainView('split');
-    }));
-    container.querySelectorAll('[data-proj-ms-toggle]').forEach((chk) => {
-      chk.addEventListener('change', () => {
+    if (container.dataset.delegatedBound !== '1') {
+      container.dataset.delegatedBound = '1';
+      container.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+        if (!b) return;
+        if (b.hasAttribute('data-proj-edit')) openProjectModal(b.getAttribute('data-proj-edit'));
+        else if (b.hasAttribute('data-proj-del')) deleteProject(b.getAttribute('data-proj-del'));
+        else if (b.hasAttribute('data-proj-add-task')) root.openTaskModal(null, { projectId: b.getAttribute('data-proj-add-task') });
+        else if (b.hasAttribute('data-proj-open-tasks')) {
+          root.state.selectedProjectFilter = b.getAttribute('data-proj-open-tasks');
+          root.switchMainView('split');
+        }
+      });
+      container.addEventListener('change', (ev) => {
+        const chk = ev.target && ev.target.closest ? ev.target.closest('[data-proj-ms-toggle]') : null;
+        if (!chk) return;
         const pid = chk.getAttribute('data-proj-ms-toggle');
         const mid = chk.getAttribute('data-ms-id');
         const proj = root.state.projects.find((x) => x.id === pid);
@@ -538,11 +552,12 @@
           ms.done = Boolean(chk.checked);
           proj.updatedAt = Date.now();
           if (ms.done && typeof root.playChime === 'function') root.playChime('tick');
-          root.saveState();
           root.renderApp();
+          if (root.MunjizSync && root.MunjizSync.scheduleSaveAfterPaint) root.MunjizSync.scheduleSaveAfterPaint(true);
+          else root.saveState();
         }
       });
-    });
+    }
   }
 
   function openProjectModal(projId) {
@@ -813,29 +828,35 @@
       `;
     }).join('');
 
-    container.querySelectorAll('[data-goal-edit]').forEach((b) => b.addEventListener('click', () => openGoalModal(b.getAttribute('data-goal-edit'))));
-    container.querySelectorAll('[data-goal-del]').forEach((b) => b.addEventListener('click', () => deleteGoal(b.getAttribute('data-goal-del'))));
-    container.querySelectorAll('[data-kr-step]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const gid = b.getAttribute('data-goal-edit') || b.getAttribute('data-kr-step');
-        const krid = b.getAttribute('data-kr-id');
-        const delta = Number(b.getAttribute('data-delta') || 1);
-        const goal = root.state.goals.find((x) => x.id === gid);
-        const kr = goal && goal.keyResults ? goal.keyResults.find((k) => k.id === krid) : null;
-        if (kr) {
-          kr.currentValue = Math.max(0, Number(kr.currentValue || 0) + delta);
-          kr.updatedAt = Date.now();
-          goal.updatedAt = Date.now();
-          const newPct = E.computeGoalProgress(goal, root.state);
-          if (newPct >= 100) {
-            goal.status = 'achieved';
-            if (typeof root.playChime === 'function') root.playChime('complete');
+    if (container.dataset.delegatedBound !== '1') {
+      container.dataset.delegatedBound = '1';
+      container.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+        if (!b) return;
+        if (b.hasAttribute('data-goal-edit')) { openGoalModal(b.getAttribute('data-goal-edit')); return; }
+        if (b.hasAttribute('data-goal-del')) { deleteGoal(b.getAttribute('data-goal-del')); return; }
+        if (b.hasAttribute('data-kr-step')) {
+          const gid = b.getAttribute('data-kr-step');
+          const krid = b.getAttribute('data-kr-id');
+          const delta = Number(b.getAttribute('data-delta') || 1);
+          const goal = root.state.goals.find((x) => x.id === gid);
+          const kr = goal && goal.keyResults ? goal.keyResults.find((k) => k.id === krid) : null;
+          if (kr) {
+            kr.currentValue = Math.max(0, Number(kr.currentValue || 0) + delta);
+            kr.updatedAt = Date.now();
+            goal.updatedAt = Date.now();
+            const newPct = E.computeGoalProgress(goal, root.state);
+            if (newPct >= 100) {
+              goal.status = 'achieved';
+              if (typeof root.playChime === 'function') root.playChime('complete');
+            }
+            root.renderApp();
+            if (root.MunjizSync && root.MunjizSync.scheduleSaveAfterPaint) root.MunjizSync.scheduleSaveAfterPaint(true);
+            else root.saveState();
           }
-          root.saveState();
-          root.renderApp();
         }
       });
-    });
+    }
   }
 
   function openGoalModal(goalId) {
@@ -906,7 +927,7 @@
     if (!list) return;
     list.innerHTML = modalDraftKRs.map((kr) => `
       <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#131c31] text-sm gap-2">
-        <span class="bidi-aware truncate">${E.escapeHtml(getLocalizedField(kr, 'title'))} (${kr.metricType === 'auto_project' ? '⚡ Auto' : `${kr.targetValue} ${kr.unit}`})</span>
+        <span class="bidi-aware truncate">${E.escapeHtml(getLocalizedField(kr, 'title'))} (${kr.metricType === 'auto_project' ? E.escapeHtml(tr('⚡ تلقائي', '⚡ Auto')) : `${kr.targetValue} ${kr.unit}`})</span>
         <button type="button" data-rm-kr="${kr.id}" class="text-rose-500 font-bold shrink-0">✕</button>
       </div>
     `).join('');
@@ -962,14 +983,24 @@
     const idx = (root.state.goals || []).findIndex((g) => g.id === goalId);
     if (idx === -1) return;
     const removed = root.state.goals.splice(idx, 1)[0];
+    const now = Date.now();
+    const affectedProjects = (root.state.projects || []).filter((p) => p.goalId === goalId).map((p) => p.id);
+    const affectedTasks = (root.state.tasks || []).filter((t) => t.goalId === goalId).map((t) => t.id);
+    (root.state.projects || []).forEach((p) => { if (p.goalId === goalId) { p.goalId = null; p.updatedAt = now; } });
+    (root.state.tasks || []).forEach((t) => { if (t.goalId === goalId) { t.goalId = null; t.updatedAt = now; } });
     recordDeletionTombstone(goalId, 'goal');
-    root.saveState();
     root.renderApp();
+    if (root.MunjizSync && root.MunjizSync.scheduleSaveAfterPaint) root.MunjizSync.scheduleSaveAfterPaint(true);
+    else root.saveState();
     pushUndo('تم حذف الهدف', 'Goal deleted', () => {
       root.state.goals.splice(idx, 0, removed);
       root.state.deletedItems = (root.state.deletedItems || []).filter((d) => d.id !== goalId);
-      root.saveState();
+      const restoreTs = Date.now();
+      (root.state.projects || []).forEach((p) => { if (affectedProjects.includes(p.id)) { p.goalId = goalId; p.updatedAt = restoreTs; } });
+      (root.state.tasks || []).forEach((t) => { if (affectedTasks.includes(t.id)) { t.goalId = goalId; t.updatedAt = restoreTs; } });
       root.renderApp();
+      if (root.MunjizSync && root.MunjizSync.scheduleSaveAfterPaint) root.MunjizSync.scheduleSaveAfterPaint(true);
+      else root.saveState();
     });
   }
 
@@ -1031,7 +1062,7 @@
       return `
         <g>
           <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="8" fill="#2563eb" opacity="0.88"></rect>
-          <text x="${x + barWidth / 2}" y="${y - 6}" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="bold">${d.focusMins}m</text>
+          <text x="${x + barWidth / 2}" y="${y - 6}" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="bold">${d.focusMins}${tr('د', 'm')}</text>
           <text x="${x + barWidth / 2}" y="134" text-anchor="middle" fill="#94a3b8" font-size="12">${E.escapeHtml(d.label)}</text>
         </g>
       `;
@@ -1095,10 +1126,10 @@
             `).join('')}
           </div>
           <div class="pt-2 border-t border-slate-100 dark:border-[#1e293b] grid grid-cols-4 gap-2 text-center text-xs sm:text-sm font-bold">
-            <div class="p-2 rounded-xl bg-rose-500/10 text-rose-500">Q1: ${qCounts.q1}</div>
-            <div class="p-2 rounded-xl bg-blue-500/10 text-blue-500">Q2: ${qCounts.q2}</div>
-            <div class="p-2 rounded-xl bg-amber-500/10 text-amber-500">Q3: ${qCounts.q3}</div>
-            <div class="p-2 rounded-xl bg-slate-500/10 text-slate-400">Q4: ${qCounts.q4}</div>
+            <div class="p-2 rounded-xl bg-rose-500/10 text-rose-500">${tr('م1', 'Q1')}: ${qCounts.q1}</div>
+            <div class="p-2 rounded-xl bg-blue-500/10 text-blue-500">${tr('م2', 'Q2')}: ${qCounts.q2}</div>
+            <div class="p-2 rounded-xl bg-amber-500/10 text-amber-500">${tr('م3', 'Q3')}: ${qCounts.q3}</div>
+            <div class="p-2 rounded-xl bg-slate-500/10 text-slate-400">${tr('م4', 'Q4')}: ${qCounts.q4}</div>
           </div>
         </div>
       </div>
@@ -1112,7 +1143,12 @@
     const overlay = document.getElementById('dailyShutdownModalOverlay');
     if (!overlay || !root.state) return;
     const today = E.getLocalIsoDate();
-    const todayDone = root.state.tasks.filter((t) => t.completed && (t.dueDate === today || !t.dueDate)).length;
+    const todayDone = root.state.tasks.filter((t) =>
+      t.completed && (
+        (t.completedAt && E.getLocalIsoDate(new Date(Number(t.completedAt))) === today) ||
+        t.dueDate === today
+      )
+    ).length;
     const unfinished = root.state.tasks.filter((t) => !t.completed && (t.dueDate === today || (t.dueDate && t.dueDate < today)));
     const todaySessionsSec = (root.state.focusSessions || [])
       .filter((s) => E.getLocalIsoDate(new Date(Number(s.endedAt || 0))) === today)
@@ -1302,14 +1338,17 @@
       </button>
     `).join('');
 
-    listEl.querySelectorAll('[data-cmd-idx]').forEach((b) => {
-      b.addEventListener('click', () => {
+    if (listEl.dataset.delegatedBound !== '1') {
+      listEl.dataset.delegatedBound = '1';
+      listEl.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('[data-cmd-idx]') : null;
+        if (!b) return;
         const i = Number(b.getAttribute('data-cmd-idx'));
         const act = cmdFilteredActions[i];
         closeCommandPalette();
         if (act) act.run();
       });
-    });
+    }
   }
 
   function initGlobalKeyboardShortcuts() {
@@ -1393,6 +1432,7 @@
         e.preventDefault();
         root.openTaskModal();
       } else if (e.key === ' ') {
+        if (['button', 'a'].includes(tag)) return;
         e.preventDefault();
         root.toggleTimerStartPause();
       } else if (e.key.toLowerCase() === 'z') {

@@ -2,8 +2,8 @@
  * MUNJIZ PRO SERVICE WORKER (v19)
  * Clean Offline-First App Shell + Background Sync Queue Flush
  * ========================================================================== */
-const CACHE_NAME = 'munjiz-pwa-v21';
-const CDN_CACHE_NAME = 'munjiz-cdn-v21';
+const CACHE_NAME = 'munjiz-pwa-v22';
+const CDN_CACHE_NAME = 'munjiz-cdn-v22';
 
 const CORE_ASSETS = [
   './',
@@ -84,11 +84,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept Google Identity or Drive API calls
+  // Never intercept Google Identity, Drive API, or Perpetual Apps Script Bridge calls
   if (
     url.hostname.includes('googleapis.com') ||
     url.hostname.includes('accounts.google.com') ||
-    url.hostname.includes('gstatic.com')
+    url.hostname.includes('gstatic.com') ||
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('script.googleusercontent.com')
   ) {
     return;
   }
