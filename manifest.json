@@ -1,7 +1,7 @@
 {
-  "name": "Munjiz",
+  "name": "Munjiz Pro",
   "short_name": "Munjiz",
-  "description": "Munjiz Productivity System",
+  "description": "Munjiz Pro — Tasks, Projects, OKR Goals, GTD, Eisenhower Matrix, Habits & Cloud Sync",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
