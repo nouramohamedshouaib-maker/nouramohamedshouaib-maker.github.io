@@ -1156,6 +1156,7 @@
         lang: st.lang || 'ar',
         theme: st.theme || 'dark',
         textAlignMode: st.textAlignMode || 'auto',
+        zenMode: Boolean(st.zenMode),
         ambientPreset: st.ambientPreset || 'rain',
         upcomingAlertEnabled: Boolean(st.upcomingAlertEnabled),
         soundAlertsEnabled: Boolean(st.soundAlertsEnabled),

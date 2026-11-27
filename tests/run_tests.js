@@ -351,3 +351,100 @@ test('MunjizSync pulls newer Google Drive backup on startup & recovers paused ti
   assert.equal(mockLocalStorage.getItem('munjiz_offline_outbox_v16'), null);
 });
 
+test('In-flight cloud reconcile/poll never clobbers user UI clicks and prehydrate restores view/theme synchronously', async () => {
+  const storageMap = new Map();
+  const mockLocalStorage = {
+    getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+    setItem: (k, v) => storageMap.set(k, String(v)),
+    removeItem: (k) => storageMap.delete(k)
+  };
+
+  mockLocalStorage.setItem('munjiz_workspace_v6_fallback', JSON.stringify({
+    id: 'primary_workspace',
+    lang: 'en',
+    theme: 'light',
+    zenMode: true,
+    currentView: 'goals',
+    splitSubLayout: 'kanban',
+    lastSaved: 2000,
+    tasks: [E.normalizeTask({ id: 't_local', title: 'Local Work' })]
+  }));
+
+  let resolveSlowFetch;
+  const staleCloudBackup = {
+    id: 'primary_workspace',
+    lang: 'ar',
+    theme: 'dark',
+    zenMode: false,
+    currentView: 'split',
+    splitSubLayout: 'both',
+    lastSaved: 3000,
+    tasks: [E.normalizeTask({ id: 't_local', title: 'Cloud Version' })]
+  };
+
+  const mockFetch = async (url) => {
+    if (String(url).includes('/drive/v3/files?q=')) {
+      return { ok: true, status: 200, json: async () => ({ files: [{ id: 'f_1', name: 'munjiz_planner_backup.json', modifiedTime: new Date(9000).toISOString() }] }) };
+    }
+    if (String(url).includes('/drive/v3/files/f_1?alt=media')) {
+      return new Promise((r) => {
+        resolveSlowFetch = () => r({ ok: true, status: 200, json: async () => staleCloudBackup });
+      });
+    }
+    return { ok: true, status: 200, json: async () => ({ id: 'f_1' }) };
+  };
+
+  let navDomSyncCalls = 0;
+  const context = {
+    MunjizEngine: E,
+    console, Date, Math, JSON, Number, String, Boolean, Array, Object, Set, Map, Promise, Error,
+    encodeURIComponent, setTimeout, clearTimeout,
+    setInterval: () => 1, clearInterval: () => {},
+    localStorage: mockLocalStorage,
+    navigator: { onLine: true },
+    location: { protocol: 'https:', origin: 'https://nouramohamedshouaib-maker.github.io', hostname: 'nouramohamedshouaib-maker.github.io' },
+    document: { visibilityState: 'visible', title: 'Munjiz', getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    fetch: mockFetch,
+    addEventListener: () => {},
+    applyNavigationDomOnly: () => { navDomSyncCalls += 1; }
+  };
+  context.window = context;
+  context.globalThis = context;
+  context.state = { id: 'primary_workspace', lang: 'ar', theme: 'dark', zenMode: false, currentView: 'split', tasks: [], projects: [], goals: [], habits: [], categories: [], lastSaved: 0 };
+  context.oauthConfig = { id: 'oauth_config', clientId: 'test', accessToken: 'ya29.tok', tokenExpiry: Date.now() + 3600000, autoSync: true };
+
+  const syncCode = fs.readFileSync(path.join(__dirname, '..', 'munjiz-sync.js'), 'utf8');
+  vm.runInNewContext(syncCode, context);
+
+  // 1. Synchronous prehydration restores saved theme, lang, zenMode & currentView before async loadState
+  const didPrehydrate = context.MunjizSync.prehydrateFromLocalSync();
+  assert.equal(didPrehydrate, true);
+  assert.equal(context.state.lang, 'en');
+  assert.equal(context.state.theme, 'light');
+  assert.equal(context.state.zenMode, true);
+  assert.equal(context.state.currentView, 'goals');
+
+  await context.MunjizSync.loadState();
+
+  // 2. Start in-flight reconcile fetch, then mutate UI state BEFORE fetch resolves
+  const reconcilePromise = context.MunjizSync.smartReconcileWithGoogleCloud(false);
+  await new Promise((r) => setTimeout(r, 30));
+
+  context.state.lang = 'en';
+  context.state.theme = 'light';
+  context.state.zenMode = true;
+  context.state.currentView = 'gtd';
+  await context.MunjizSync.saveState();
+
+  assert.ok(resolveSlowFetch);
+  resolveSlowFetch();
+  await reconcilePromise;
+
+  // In-flight stale cloud snapshot must NOT revert user's language, theme, zenMode, or active view!
+  assert.equal(context.state.lang, 'en');
+  assert.equal(context.state.theme, 'light');
+  assert.equal(context.state.zenMode, true);
+  assert.equal(context.state.currentView, 'gtd');
+  assert.equal(navDomSyncCalls, 0);
+});
+

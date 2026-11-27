@@ -1353,18 +1353,41 @@
         return;
       }
 
+      if (e.repeat) return;
+
       const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
       if (['input', 'textarea', 'select'].includes(tag) || (document.activeElement && document.activeElement.isContentEditable)) {
         return;
       }
 
-      if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey) {
+      const modalIds = [
+        'taskModalOverlay',
+        'projectModalOverlay',
+        'goalModalOverlay',
+        'dailyShutdownModalOverlay',
+        'urgeShieldModalOverlay',
+        'weeklyReviewModalOverlay',
+        'driveModalOverlay',
+        'categoryModalOverlay',
+        'pwaInstallModalOverlay',
+        'commandPaletteOverlay'
+      ];
+      const hasOpenModal = modalIds.some((id) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      if (hasOpenModal) return;
+
+      const noMods = !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (!noMods) return;
+
+      if (e.key.toLowerCase() === 'n') {
         e.preventDefault();
         root.openTaskModal();
-      } else if (e.key === ' ' && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key === ' ') {
         e.preventDefault();
         root.toggleTimerStartPause();
-      } else if (e.key.toLowerCase() === 'z' && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key.toLowerCase() === 'z') {
         e.preventDefault();
         root.toggleZenMode();
       } else if (e.key === '1') root.switchMainView('split');

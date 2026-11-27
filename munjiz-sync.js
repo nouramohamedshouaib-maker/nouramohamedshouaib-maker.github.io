@@ -47,6 +47,8 @@
   let isBootstrappingApp = true;
   let isUiNavigationOnly = false;
   let isInternalStateLoadOrRestore = false;
+  let localMutationEpoch = 0;
+  let lastLocalUiMutationAt = 0;
   let lastSavedDataSignature = null;
   let lastKnownCloudModifiedMs = 0;
   let pendingPostAuthAction = null;
@@ -284,7 +286,22 @@
     }
   }
 
-  function persistLiveTimerCheckpoint(forceIdb) {
+  function prehydrateFromLocalSync() {
+    try {
+      const localSnap = safeLocalGet(LOCAL_FALLBACK_KEY);
+      const outboxSnap = safeLocalGet(OFFLINE_OUTBOX_KEY);
+      const dirtyTs = getSavedDirtyTimestamp();
+      const candidates = [localSnap, (dirtyTs > 0 && outboxSnap) ? outboxSnap : null].filter((x) => x && typeof x === 'object');
+      if (candidates.length === 0) return false;
+      candidates.sort((a, b) => Number(b.lastSaved || 0) - Number(a.lastSaved || 0));
+      hydrateWorkspaceIntoState(candidates[0], E.buildDefaultData());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function persistLiveTimerCheckpoint(forceIdb, skipWorkspaceMirror) {
     const st = root.state;
     if (!st || !hasFinishedInitialLocalLoad || isInternalStateLoadOrRestore) return;
 
@@ -304,6 +321,8 @@
       savedAt: Date.now()
     };
     safeLocalSet(LIVE_TIMER_SNAPSHOT_KEY, checkpoint);
+
+    if (skipWorkspaceMirror) return;
 
     try {
       const diskState = Object.assign({}, st, {
@@ -662,12 +681,43 @@
     return { fileId: bestFileId, allFiles: files, cloudData: bestCloudData, modifiedTimeMs: bestModifiedMs };
   }
 
-  async function applyCloudDataToLocalState(cloudData, showNotification) {
+  async function applyCloudDataToLocalState(cloudData, showNotification, options) {
     if (!cloudData || typeof cloudData !== 'object') return false;
+    const applyNavigation = Boolean(options && options.applyNavigation);
+    const preserveRecentUiPrefs = !applyNavigation && (Date.now() - lastLocalUiMutationAt < 10000);
+    const prevState = root.state || {};
+    const preservedNav = !applyNavigation ? {
+      currentView: prevState.currentView,
+      splitSubLayout: prevState.splitSubLayout,
+      selectedCategoryFilter: prevState.selectedCategoryFilter,
+      selectedHorizonFilter: prevState.selectedHorizonFilter,
+      selectedStatusFilter: prevState.selectedStatusFilter,
+      selectedProjectFilter: prevState.selectedProjectFilter,
+      selectedPriorityFilter: prevState.selectedPriorityFilter,
+      activeGtdTab: prevState.activeGtdTab,
+      activeGtdContext: prevState.activeGtdContext
+    } : null;
+    const preservedPrefs = preserveRecentUiPrefs ? {
+      lang: prevState.lang,
+      theme: prevState.theme,
+      textAlignMode: prevState.textAlignMode,
+      zenMode: Boolean(prevState.zenMode),
+      ambientPreset: prevState.ambientPreset
+    } : null;
+    const prevVisualKey = `${prevState.lang}|${prevState.theme}|${prevState.textAlignMode}|${Boolean(prevState.zenMode)}|${prevState.currentView}|${prevState.splitSubLayout}`;
+
     isInternalStateLoadOrRestore = true;
     try {
       const defaults = E.buildDefaultData();
       hydrateWorkspaceIntoState(cloudData, defaults);
+      if (preservedNav) {
+        Object.keys(preservedNav).forEach((k) => {
+          if (preservedNav[k] !== undefined) root.state[k] = preservedNav[k];
+        });
+      }
+      if (preservedPrefs) {
+        Object.assign(root.state, preservedPrefs);
+      }
       if (!root.state.lastSaved) root.state.lastSaved = Date.now();
       enforcePausedTimerAtLastTimeOnStartup();
       clearDirtyEdit();
@@ -691,9 +741,14 @@
       }
       lastSyncError = null;
 
-      if (typeof root.applyThemeAndDir === 'function') root.applyThemeAndDir();
+      const nextVisualKey = `${root.state.lang}|${root.state.theme}|${root.state.textAlignMode}|${Boolean(root.state.zenMode)}|${root.state.currentView}|${root.state.splitSubLayout}`;
+      if (applyNavigation && typeof root.applyNavigationDomOnly === 'function') {
+        root.applyNavigationDomOnly();
+      }
+      if ((applyNavigation || nextVisualKey !== prevVisualKey) && typeof root.applyThemeAndDir === 'function') {
+        root.applyThemeAndDir();
+      }
       if (typeof root.renderApp === 'function') root.renderApp();
-      if (typeof root.renderFocusTimerWidget === 'function') root.renderFocusTimerWidget();
       updateSyncStatusBadge('synced_cloud');
 
       const statusEl = document.getElementById('driveModalStatusText');
@@ -926,7 +981,7 @@
       if (!fileId || !cloudData) {
         return await syncToGoogleDriveNow(isInteractive);
       }
-      return await applyCloudDataToLocalState(cloudData, isInteractive);
+      return await applyCloudDataToLocalState(cloudData, isInteractive, { applyNavigation: Boolean(isInteractive) });
     } catch (err) {
       lastSyncError = err && err.message ? err.message : 'Restore failed';
       console.warn('[MunjizSync] Restore error:', err);
@@ -941,6 +996,7 @@
     const token = await ensureFreshDriveAccessToken(false);
     if (!token) return false;
 
+    const startEpoch = localMutationEpoch;
     try {
       updateSyncStatusBadge('syncing_cloud');
       const { fileId, cloudData } = await fetchLatestCloudBackupObject(token);
@@ -948,23 +1004,40 @@
         return await syncToGoogleDriveNow(isInteractive);
       }
 
+      const userMutatedDuringFetch = localMutationEpoch !== startEpoch;
       const cloudTs = Number(cloudData.lastSaved || 0);
       const dirtyTs = getSavedDirtyTimestamp();
       const localTs = Number(root.state.lastSaved || 0);
       const lastCloudSyncTs = Number((root.oauthConfig && root.oauthConfig.lastCloudSync) || 0);
 
-      // Case 1: No local dirty edits in this session -> pull cloud if newer/equal or on sign-in
-      if (!hasRealUserEditsInCurrentSession && !(hasLocalDirtyEdits && dirtyTs > cloudTs && lastCloudSyncTs > 0 && cloudTs <= lastCloudSyncTs)) {
-        if (isSignInFlow || cloudTs >= localTs || localTs === 0 || (lastCloudSyncTs > 0 && cloudTs > lastCloudSyncTs) || !lastCloudSyncTs) {
-          return await applyCloudDataToLocalState(cloudData, Boolean(isInteractive || isSignInFlow));
+      // Case 1: No local dirty edits in this session & nothing changed while fetching -> pull cloud if newer
+      if (!userMutatedDuringFetch && !hasRealUserEditsInCurrentSession && !(hasLocalDirtyEdits && dirtyTs > cloudTs && lastCloudSyncTs > 0 && cloudTs <= lastCloudSyncTs)) {
+        if ((isSignInFlow && cloudTs >= localTs) || cloudTs > localTs || localTs === 0 || (lastCloudSyncTs > 0 && cloudTs > lastCloudSyncTs && cloudTs > localTs)) {
+          const cloudSig = E.computeCoreDataSignature(cloudData);
+          if (!isSignInFlow && localTs > 0 && lastSavedDataSignature && cloudSig === lastSavedDataSignature) {
+            lastKnownCloudModifiedMs = Math.max(lastKnownCloudModifiedMs, cloudTs);
+            updateSyncStatusBadge('synced_cloud');
+            return true;
+          }
+          return await applyCloudDataToLocalState(
+            cloudData,
+            Boolean(isInteractive || isSignInFlow),
+            { applyNavigation: Boolean(isSignInFlow && startEpoch === 0) }
+          );
         }
       }
 
       // Case 2: Local edits exist AND cloud also updated -> Tombstone-aware smart merge!
-      if (hasRealUserEditsInCurrentSession || (hasLocalDirtyEdits && dirtyTs > 0)) {
+      if (userMutatedDuringFetch || hasRealUserEditsInCurrentSession || (hasLocalDirtyEdits && dirtyTs > 0)) {
         if (cloudTs > 0 && (cloudTs > lastCloudSyncTs || !lastCloudSyncTs)) {
           const mergedState = E.mergeWorkspaces(cloudData, root.state);
-          await applyCloudDataToLocalState(mergedState, false);
+          if (userMutatedDuringFetch) {
+            mergedState.lang = root.state.lang;
+            mergedState.theme = root.state.theme;
+            mergedState.zenMode = Boolean(root.state.zenMode);
+            mergedState.textAlignMode = root.state.textAlignMode;
+          }
+          await applyCloudDataToLocalState(mergedState, false, { applyNavigation: false });
           hasRealUserEditsInCurrentSession = true;
           markDirtyEdit(mergedState.lastSaved || Date.now());
           return await syncToGoogleDriveNow(isInteractive);
@@ -972,10 +1045,14 @@
         return await syncToGoogleDriveNow(isInteractive);
       }
 
-      if (cloudTs >= localTs || localTs === 0) {
-        return await applyCloudDataToLocalState(cloudData, isInteractive);
+      if (cloudTs > localTs || localTs === 0) {
+        return await applyCloudDataToLocalState(cloudData, isInteractive, { applyNavigation: false });
       }
-      return await syncToGoogleDriveNow(isInteractive);
+      if (localTs > cloudTs && lastSavedDataSignature && E.computeCoreDataSignature(cloudData) !== lastSavedDataSignature) {
+        return await syncToGoogleDriveNow(isInteractive);
+      }
+      updateSyncStatusBadge('synced_cloud');
+      return true;
     } catch (err) {
       lastSyncError = err && err.message ? err.message : 'Reconcile error';
       console.warn('[MunjizSync] Smart reconcile error:', err);
@@ -986,24 +1063,31 @@
 
   async function pollCloudForRemoteChanges() {
     if (!navigator.onLine || isCloudSyncInProgress || hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) return;
+    if (Date.now() - lastLocalUiMutationAt < 5000) return;
     if (!root.oauthConfig || !root.oauthConfig.autoSync) return;
 
+    const startEpoch = localMutationEpoch;
     if (isTokenNearExpiry()) {
       await ensureFreshDriveAccessToken(false);
     }
     if (!isOAuthTokenValid()) return;
+    if (localMutationEpoch !== startEpoch || isCloudSyncInProgress || hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) return;
 
     try {
       const files = await findAllDriveBackupFiles(root.oauthConfig.accessToken);
+      if (localMutationEpoch !== startEpoch || isCloudSyncInProgress || hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) return;
+      if (Date.now() - lastLocalUiMutationAt < 5000) return;
       if (!files || files.length === 0) return;
       const newestModMs = new Date(files[0].modifiedTime || 0).getTime() || 0;
       const localTs = Number((root.state && root.state.lastSaved) || 0);
 
       if (newestModMs > lastKnownCloudModifiedMs + 1500 && newestModMs > localTs + 1500) {
         const { cloudData } = await fetchLatestCloudBackupObject(root.oauthConfig.accessToken);
-        const cloudTs = Number((cloudData && cloudData.lastSaved) || newestModMs || 0);
-        if (cloudData && cloudTs > localTs) {
-          await applyCloudDataToLocalState(cloudData, true);
+        if (localMutationEpoch !== startEpoch || isCloudSyncInProgress || hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) return;
+        if (Date.now() - lastLocalUiMutationAt < 5000) return;
+        const cloudTs = Number((cloudData && cloudData.lastSaved) || 0);
+        if (cloudData && cloudTs > localTs + 1500) {
+          await applyCloudDataToLocalState(cloudData, true, { applyNavigation: false });
         }
       }
     } catch (e) {}
@@ -1246,6 +1330,11 @@
     const st = root.state;
     if (!st) return;
 
+    if (!isInternalStateLoadOrRestore && !isBootstrappingApp && hasFinishedInitialLocalLoad) {
+      localMutationEpoch += 1;
+      lastLocalUiMutationAt = Date.now();
+    }
+
     const currentSig = E.computeCoreDataSignature(st);
     const didCoreDataChange = lastSavedDataSignature !== null && currentSig !== lastSavedDataSignature;
 
@@ -1273,7 +1362,7 @@
 
     if (hasFinishedInitialLocalLoad) {
       safeLocalSet(LOCAL_FALLBACK_KEY, cleanSnapshot);
-      persistLiveTimerCheckpoint(true);
+      persistLiveTimerCheckpoint(false, true);
     }
 
     if (!isInternalOrUiOnly) {
@@ -1374,18 +1463,36 @@
     syncChannel.onmessage = (ev) => {
       if (!ev.data || ev.data.type !== 'STATE_UPDATED' || !ev.data.payload) return;
       if (ev.data.senderId === TAB_INSTANCE_ID) return;
+      if (Date.now() - lastLocalUiMutationAt < 1500) return;
       const incoming = ev.data.payload;
       if (Number(incoming.lastSaved || 0) <= Number((root.state && root.state.lastSaved) || 0)) return;
 
       isInternalStateLoadOrRestore = true;
       try {
-        const wasRunning = Boolean(root.state && root.state.isTimerRunning);
-        const curActiveId = root.state ? root.state.activeTaskId : null;
-        const curRem = root.state ? root.state.countdownRemainingSec : 2700;
-        const curTot = root.state ? root.state.countdownTotalSec : 2700;
-        const curMode = root.state ? root.state.timerMode : 'countdown';
+        const curState = root.state || {};
+        const wasRunning = Boolean(curState.isTimerRunning);
+        const curActiveId = curState.activeTaskId || null;
+        const curRem = curState.countdownRemainingSec ?? 2700;
+        const curTot = curState.countdownTotalSec ?? 2700;
+        const curMode = curState.timerMode || 'countdown';
+        const preservedNav = {
+          currentView: curState.currentView,
+          splitSubLayout: curState.splitSubLayout,
+          selectedCategoryFilter: curState.selectedCategoryFilter,
+          selectedHorizonFilter: curState.selectedHorizonFilter,
+          selectedStatusFilter: curState.selectedStatusFilter,
+          selectedProjectFilter: curState.selectedProjectFilter,
+          selectedPriorityFilter: curState.selectedPriorityFilter,
+          activeGtdTab: curState.activeGtdTab,
+          activeGtdContext: curState.activeGtdContext,
+          zenMode: Boolean(curState.zenMode)
+        };
+        const prevVisualKey = `${curState.lang}|${curState.theme}|${curState.textAlignMode}`;
 
         hydrateWorkspaceIntoState(incoming, E.buildDefaultData());
+        Object.keys(preservedNav).forEach((k) => {
+          if (preservedNav[k] !== undefined) root.state[k] = preservedNav[k];
+        });
         if (wasRunning) {
           root.state.isTimerRunning = true;
           if (curActiveId && root.state.tasks.some((t) => t.id === curActiveId)) {
@@ -1396,7 +1503,10 @@
           }
         }
         lastSavedDataSignature = E.computeCoreDataSignature(root.state);
-        if (typeof root.applyThemeAndDir === 'function') root.applyThemeAndDir();
+        const nextVisualKey = `${root.state.lang}|${root.state.theme}|${root.state.textAlignMode}`;
+        if (nextVisualKey !== prevVisualKey && typeof root.applyThemeAndDir === 'function') {
+          root.applyThemeAndDir();
+        }
         if (typeof root.renderApp === 'function') root.renderApp();
       } finally {
         isInternalStateLoadOrRestore = false;
@@ -1816,11 +1926,14 @@
     persistLiveTimerCheckpoint,
     updateTimerTickDOMOnly,
     runWithoutDirtyTracking,
+    prehydrateFromLocalSync,
     hydrateWorkspaceIntoState,
     getSyncDiagnostics: () => ({
       hasLocalDirtyEdits,
       hasRealUserEditsInCurrentSession,
       isCloudSyncInProgress,
+      localMutationEpoch,
+      lastLocalUiMutationAt,
       lastKnownCloudModifiedMs,
       lastSyncError,
       isTokenValid: isOAuthTokenValid()

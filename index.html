@@ -143,8 +143,8 @@
   <canvas id="pipMirrorCanvas" width="520" height="110" class="hidden"></canvas>
   <video id="pipMirrorVideo" muted playsinline class="hidden"></video>
 
-  <!-- Toast Container -->
-  <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-[130] flex flex-col gap-3 pointer-events-none w-full max-w-md px-4"></div>
+  <!-- Toast Container (Anchored bottom-right so it never covers header controls) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[130] flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
 
   <!-- Upcoming Task Alert Banner -->
   <div id="upcomingAlertBanner" class="hidden bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white px-5 py-3.5 text-xs sm:text-sm font-bold items-center justify-between gap-4 shadow-lg z-50">
@@ -1669,20 +1669,28 @@
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
+      if (type === 'info') {
+        container.querySelectorAll('[data-toast-type="info"]').forEach((old) => old.remove());
+      }
+      while (container.children.length >= 2 && container.firstElementChild) {
+        container.firstElementChild.remove();
+      }
       const el = document.createElement('div');
       const colors = {
         success: 'bg-blue-600 text-white border-blue-400',
         info: 'bg-slate-900 text-white border-blue-500/40',
         warn: 'bg-amber-600 text-white border-amber-400'
       };
-      el.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.setAttribute('data-toast-type', type);
+      el.className = `px-4 py-2.5 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition-all duration-200 ${colors[type] || colors.info}`;
       el.innerHTML = `<span class="bidi-aware">${E.escapeHtml(message)}</span>`;
       container.appendChild(el);
       setTimeout(() => {
+        if (!el.isConnected) return;
         el.style.opacity = '0';
-        el.style.transform = 'translateY(-8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 2900);
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => { if (el.isConnected) el.remove(); }, 250);
+      }, 2400);
     }
     window.showToast = showToast;
 
@@ -1997,31 +2005,72 @@
       }
     }
 
+    function applyNavigationDomOnly() {
+      const viewName = state.currentView || 'split';
+      const views = {
+        split: document.getElementById('viewSplit'),
+        projects: document.getElementById('viewProjects'),
+        goals: document.getElementById('viewGoals'),
+        gtd: document.getElementById('viewGtd'),
+        matrix: document.getElementById('viewMatrix'),
+        habits: document.getElementById('viewHabits'),
+        analytics: document.getElementById('viewAnalytics')
+      };
+      const buttons = {
+        split: document.getElementById('navBtnSplit'),
+        projects: document.getElementById('navBtnProjects'),
+        goals: document.getElementById('navBtnGoals'),
+        gtd: document.getElementById('navBtnGtd'),
+        matrix: document.getElementById('navBtnMatrix'),
+        habits: document.getElementById('navBtnHabits'),
+        analytics: document.getElementById('navBtnAnalytics')
+      };
+      Object.keys(views).forEach((k) => {
+        if (views[k]) views[k].classList.toggle('hidden', k !== viewName);
+        if (buttons[k]) buttons[k].classList.toggle('tab-active', k === viewName);
+      });
+
+      const mode = state.splitSubLayout || 'both';
+      const splitGrid = document.getElementById('splitColumnsGrid');
+      const colTasks = document.getElementById('colTasksManager');
+      const colBlocks = document.getElementById('colTimeBlocks');
+      const kanbanWrap = document.getElementById('kanbanBoardWrapper');
+      const weeklyWrap = document.getElementById('weeklyPlannerWrapper');
+
+      const btnMap = {
+        both: document.getElementById('btnLayoutBoth'),
+        tasks: document.getElementById('btnLayoutTasksOnly'),
+        blocks: document.getElementById('btnLayoutBlocksOnly'),
+        kanban: document.getElementById('btnLayoutKanban'),
+        weekly: document.getElementById('btnLayoutWeekly')
+      };
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm whitespace-nowrap';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap';
+      Object.keys(btnMap).forEach((k) => { if (btnMap[k]) btnMap[k].className = k === mode ? activeCls : inactiveCls; });
+
+      if (kanbanWrap) kanbanWrap.classList.toggle('hidden', mode !== 'kanban');
+      if (weeklyWrap) weeklyWrap.classList.toggle('hidden', mode !== 'weekly');
+      if (splitGrid) splitGrid.classList.toggle('hidden', mode === 'kanban' || mode === 'weekly');
+
+      if (colTasks && colBlocks) {
+        if (mode === 'both') {
+          colTasks.className = 'xl:col-span-7 flex flex-col gap-5';
+          colBlocks.className = 'xl:col-span-5 flex flex-col gap-6';
+        } else if (mode === 'tasks') {
+          colTasks.className = 'xl:col-span-12 flex flex-col gap-5';
+          colBlocks.className = 'hidden';
+        } else if (mode === 'blocks') {
+          colTasks.className = 'hidden';
+          colBlocks.className = 'xl:col-span-12 flex flex-col gap-6';
+        }
+      }
+    }
+    window.applyNavigationDomOnly = applyNavigationDomOnly;
+
     function switchMainView(viewName) {
       window.MunjizSync.runWithoutDirtyTracking(() => {
         state.currentView = viewName;
-        const views = {
-          split: document.getElementById('viewSplit'),
-          projects: document.getElementById('viewProjects'),
-          goals: document.getElementById('viewGoals'),
-          gtd: document.getElementById('viewGtd'),
-          matrix: document.getElementById('viewMatrix'),
-          habits: document.getElementById('viewHabits'),
-          analytics: document.getElementById('viewAnalytics')
-        };
-        const buttons = {
-          split: document.getElementById('navBtnSplit'),
-          projects: document.getElementById('navBtnProjects'),
-          goals: document.getElementById('navBtnGoals'),
-          gtd: document.getElementById('navBtnGtd'),
-          matrix: document.getElementById('navBtnMatrix'),
-          habits: document.getElementById('navBtnHabits'),
-          analytics: document.getElementById('navBtnAnalytics')
-        };
-        Object.keys(views).forEach((k) => {
-          if (views[k]) views[k].classList.toggle('hidden', k !== viewName);
-          if (buttons[k]) buttons[k].classList.toggle('tab-active', k === viewName);
-        });
+        applyNavigationDomOnly();
         saveState(false);
         renderApp();
       });
@@ -2031,48 +2080,26 @@
     function setSplitSubLayout(mode) {
       window.MunjizSync.runWithoutDirtyTracking(() => {
         state.splitSubLayout = mode;
-        const splitGrid = document.getElementById('splitColumnsGrid');
-        const colTasks = document.getElementById('colTasksManager');
-        const colBlocks = document.getElementById('colTimeBlocks');
-        const kanbanWrap = document.getElementById('kanbanBoardWrapper');
-        const weeklyWrap = document.getElementById('weeklyPlannerWrapper');
-
-        const btnMap = {
-          both: document.getElementById('btnLayoutBoth'),
-          tasks: document.getElementById('btnLayoutTasksOnly'),
-          blocks: document.getElementById('btnLayoutBlocksOnly'),
-          kanban: document.getElementById('btnLayoutKanban'),
-          weekly: document.getElementById('btnLayoutWeekly')
-        };
-        const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm whitespace-nowrap';
-        const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap';
-        Object.keys(btnMap).forEach((k) => { if (btnMap[k]) btnMap[k].className = k === mode ? activeCls : inactiveCls; });
-
-        if (kanbanWrap) kanbanWrap.classList.toggle('hidden', mode !== 'kanban');
-        if (weeklyWrap) weeklyWrap.classList.toggle('hidden', mode !== 'weekly');
-        if (splitGrid) splitGrid.classList.toggle('hidden', mode === 'kanban' || mode === 'weekly');
-
-        if (colTasks && colBlocks) {
-          if (mode === 'both') {
-            colTasks.className = 'xl:col-span-7 flex flex-col gap-5';
-            colBlocks.className = 'xl:col-span-5 flex flex-col gap-6';
-          } else if (mode === 'tasks') {
-            colTasks.className = 'xl:col-span-12 flex flex-col gap-5';
-            colBlocks.className = 'hidden';
-          } else if (mode === 'blocks') {
-            colTasks.className = 'hidden';
-            colBlocks.className = 'xl:col-span-12 flex flex-col gap-6';
-          }
-        }
+        applyNavigationDomOnly();
         saveState(false);
         renderApp();
       });
     }
     window.setSplitSubLayout = setSplitSubLayout;
 
+    function applyThemeClassOnly() {
+      const htmlEl = document.documentElement;
+      const isDark = state.theme === 'dark';
+      htmlEl.classList.toggle('dark', isDark);
+      htmlEl.style.colorScheme = isDark ? 'dark' : 'light';
+      const iconEl = getEl('iconTheme');
+      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+    }
+
     function toggleTheme() {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyThemeAndDir();
+      applyThemeClassOnly();
+      if (state.currentView === 'analytics') window.MunjizPro.renderAnalyticsModule();
       saveState();
     }
     window.toggleTheme = toggleTheme;
@@ -2094,6 +2121,8 @@
         const phasesAr = ['شهيق هادئ وعميق (4 ثوانٍ)...', 'احتفظ بالنفس بهدوء (4 ثوانٍ)...', 'زفير بطيء ومريح للذهن (4 ثوانٍ)...'];
         const phasesEn = ['Inhale deeply (4s)...', 'Hold gently (4s)...', 'Exhale slowly (4s)...'];
         let pIdx = 0;
+        const stepEl = document.getElementById('zenBreathingStepText');
+        if (stepEl) stepEl.textContent = state.lang === 'ar' ? phasesAr[0] : phasesEn[0];
         zenBreathingInterval = setInterval(() => {
           pIdx = (pIdx + 1) % 3;
           const el = document.getElementById('zenBreathingStepText');
@@ -2113,19 +2142,28 @@
     function toggleLanguage() {
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
       applyThemeAndDir();
-      saveState();
       renderApp();
+      saveState();
     }
     window.toggleLanguage = toggleLanguage;
 
     function setElText(id, ar, en) { const el = getEl(id); if (el) el.textContent = state.lang === 'ar' ? ar : en; }
     function setElPlaceholder(id, ar, en) { const el = getEl(id); if (el) el.setAttribute('placeholder', state.lang === 'ar' ? ar : en); }
+    function setSelectOptionsText(selectId, map) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const isAr = state.lang === 'ar';
+      for (let i = 0; i < sel.options.length; i++) {
+        const opt = sel.options[i];
+        const entry = map[opt.value];
+        if (entry) opt.textContent = isAr ? entry[0] : entry[1];
+      }
+    }
 
     function applyThemeAndDir() {
       const htmlEl = document.documentElement;
       const isAr = state.lang === 'ar';
-      htmlEl.classList.toggle('dark', state.theme === 'dark');
-      setElText('iconTheme', state.theme === 'dark' ? '☀️' : '🌙', state.theme === 'dark' ? '☀️' : '🌙');
+      applyThemeClassOnly();
       htmlEl.setAttribute('lang', isAr ? 'ar' : 'en');
       htmlEl.setAttribute('dir', isAr ? 'rtl' : 'ltr');
       if (activePipWindow && activePipWindow.document) {
@@ -2139,7 +2177,22 @@
       setElText('lblDriveSyncBtn', 'إعدادات المزامنة', 'Sync Settings');
       setElText('lblCmdPaletteBtn', 'بحث وأوامر', 'Commands');
       setElText('lblShutdownBtn', 'إغلاق اليوم', 'Shutdown');
+      setElText('lbl15mAlert', 'تنبيه 15د', '15m Alert');
+      setElText('lblAmbientSound', 'تركيز', 'Focus');
+      setSelectOptionsText('selectAmbientPreset', {
+        rain: ['🌧️ مطر', '🌧️ Rain'],
+        brown: ['🌊 عميق', '🌊 Deep'],
+        alpha: ['🧠 ألفا', '🧠 Alpha']
+      });
+      setElText('lblZenBtn', 'هدوء', 'Zen');
+      setElText('lblInstallPwa', 'تثبيت', 'Install');
       setElText('lblNewTaskBtn', 'مهمة جديدة', 'New Task');
+      setElText('btnStartAlertedTask', 'ابدأ الآن', 'Start Now');
+      setElText('btnDismissAlert', 'إغلاق ✕', 'Dismiss ✕');
+      setElText('lblZenActiveBadge', 'وضع الهدوء والتركيز نشط الآن', 'Zen Focus Mode Active');
+      setElText('lblZenActiveSub', 'تم إخفاء المؤشرات الثانوية لتقليل الحمل البصري. ركّز فقط على مهمتك الحالية ومؤقت التركيز.', 'Secondary metrics are hidden to reduce visual load. Focus only on your current task & timer.');
+      setElText('btnZenToggleSound', '🎧 تشغيل/إيقاف صوت التركيز', '🎧 Toggle Focus Sound');
+      setElText('btnZenExit', '✕ إنهاء وضع الهدوء', '✕ Exit Zen Mode');
       setElText('lblNavSplit', 'مساحة الإنجاز', 'Workspace');
       setElText('lblNavProjects', 'المشاريع', 'Projects');
       setElText('lblNavGoals', 'الأهداف والنتائج', 'Goals & OKRs');
@@ -2162,6 +2215,14 @@
       setElText('btnLayoutKanban', '📋 لوحة كانبان', '📋 Kanban Board');
       setElText('btnLayoutWeekly', '📅 المخطط الأسبوعي', '📅 Weekly Planner');
 
+      setElText('btnAddCustomCat', '+ تصنيف', '+ Category');
+      setSelectOptionsText('selectWorkspacePriorityFilter', {
+        all: ['كل الأولويات', 'All Priorities'],
+        p1: ['🔴 P1 حرج', '🔴 P1 Critical'],
+        p2: ['🔵 P2 هام', '🔵 P2 High'],
+        p3: ['🟡 P3 متوسط', '🟡 P3 Medium'],
+        p4: ['⚪ P4 منخفض', '⚪ P4 Low']
+      });
       setElText('lblTasksSectionTitle', 'قائمة المهام والتنفيذ', 'Task Manager & Execution');
       setElPlaceholder('inlineTaskTitle', 'إضافة سريعة ذكية... (مثال: مراجعة التقرير غداً 10:00 45د #العمل !1)', 'Smart quick add... (e.g., Review report tomorrow 10:00 45m #Work !1)');
       setElText('btnInlineAddSubmit', '+ إضافة', '+ Add');
@@ -2209,6 +2270,14 @@
       setElText('lblGtdTabSomeday', '5. يوماً ما', '5. Someday');
       setElText('lblGtdTabReference', '6. المراجع', '6. Reference');
       setElPlaceholder('inputGtdCaptureTitle', 'أفرغ ما يشغل بالك هنا...', 'Capture what is on your mind...');
+      setSelectOptionsText('selectGtdContext', {
+        '@computer': ['💻 @حاسوب', '💻 @computer'],
+        '@phone': ['📱 @هاتف', '📱 @phone'],
+        '@deep-work': ['🧠 @تركيز_عميق', '🧠 @deep-work'],
+        '@home': ['🏠 @منزل', '🏠 @home'],
+        '@errands': ['🚗 @مشاوير', '🚗 @errands'],
+        '@low-energy': ['🔋 @طاقة_هادئة', '🔋 @low-energy']
+      });
       setElText('btnGtdCaptureSubmit', '+ التقاط الفكرة', '+ Capture');
       setElText('lblContextFilterTitle', 'فلتر السياق:', 'Context:');
       setElText('ctxBtn_all', 'الكل', 'All');
@@ -2222,6 +2291,7 @@
       setElText('lblTwoMinRuleBadge', 'قاعدة الدقيقتين', '2-Min Rule');
       setElText('lblTwoMinBoxTitle', '⚡ مؤقت قاعدة الدقيقتين السريع', '⚡ 2-Minute Rule Timer');
       setElText('lblTwoMinBoxDesc', 'إذا كانت المهمة تستغرق أقل من دقيقتين، أنجزها الآن!', 'If it takes < 2 minutes, do it right now!');
+      setElText('btnTwoMinTrigger', twoMinInterval ? 'إيقاف' : 'ابدأ دقيقتين', twoMinInterval ? 'Stop' : 'Start 2 Min');
 
       setElText('lblMatrixHeroTitle', '🎯 مصفوفة أيزنهاور لتحديد الأولويات', '🎯 Eisenhower Priority Matrix');
       setElText('lblMatrixHeroSub', 'اسحب المهام وأفلتها بين المربعات الأربعة لترتيب الأولويات فوراً.', 'Drag & drop tasks across the 4 quadrants to prioritize instantly.');
@@ -2266,6 +2336,68 @@
       setElText('lblWidgetSubtasks', 'الخطوات الفرعية للمهمة', 'Task Subtasks');
       setElText('dockBtnCountdown', 'تنازلي', 'Down');
       setElText('dockBtnStopwatch', 'إيقاف', 'Up');
+      setElText('btnPreset2m', '⚡ 2 د', '⚡ 2m');
+      setElText('btnPreset15m', '15 د', '15m');
+      setElText('btnPreset25m', '25 د', '25m');
+      setElText('btnPreset45m', '45 د', '45m');
+      setElText('btnPreset60m', '60 د', '60m');
+
+      setSelectOptionsText('modalPriority', {
+        p1: ['🔴 P1 حرج وعاجل', '🔴 P1 Urgent & Critical'],
+        p2: ['🔵 P2 هام', '🔵 P2 High'],
+        p3: ['🟡 P3 متوسط', '🟡 P3 Medium'],
+        p4: ['⚪ P4 منخفض', '⚪ P4 Low']
+      });
+      setSelectOptionsText('modalQuadrant', {
+        q1: ['🔥 1. هام وعاجل', '🔥 1. Urgent & Important'],
+        q2: ['📅 2. هام وغير عاجل', '📅 2. Important & Not Urgent'],
+        q3: ['🤝 3. عاجل وغير هام', '🤝 3. Urgent & Not Important'],
+        q4: ['🗑️ 4. غير هام', '🗑️ 4. Eliminate']
+      });
+      setSelectOptionsText('modalKanbanStatus', {
+        backlog: ['📥 قائمة الانتظار', '📥 Backlog'],
+        todo: ['📌 للتنفيذ', '📌 To Do'],
+        in_progress: ['⚡ قيد التنفيذ', '⚡ In Progress'],
+        review: ['🔍 مراجعة / انتظار', '🔍 Review'],
+        done: ['✅ مكتمل', '✅ Done']
+      });
+      setSelectOptionsText('modalRecurrence', {
+        none: ['لا يتكرر', 'No Repeat'],
+        daily: ['🔁 يومياً', '🔁 Daily'],
+        arab_workdays: ['🔁 أيام العمل (أحد-خميس)', '🔁 Workdays (Sun-Thu)'],
+        weekdays: ['🔁 أيام العمل (إثنين-جمعة)', '🔁 Weekdays (Mon-Fri)'],
+        weekly: ['🔁 أسبوعياً', '🔁 Weekly'],
+        monthly: ['🔁 شهرياً', '🔁 Monthly']
+      });
+      setSelectOptionsText('modalGtdList', {
+        next: ['⚡ الخطوات التالية', '⚡ Next Actions'],
+        inbox: ['📥 صندوق الوارد', '📥 Inbox'],
+        projects: ['📁 مشاريع', '📁 Projects'],
+        waiting: ['⏳ قيد الانتظار', '⏳ Waiting For'],
+        someday: ['🌱 يوماً ما', '🌱 Someday'],
+        reference: ['📚 مرجع', '📚 Reference']
+      });
+      setSelectOptionsText('modalGtdContext', {
+        '@computer': ['💻 @حاسوب', '💻 @computer'],
+        '@phone': ['📱 @هاتف', '📱 @phone'],
+        '@deep-work': ['🧠 @تركيز_عميق', '🧠 @deep-work'],
+        '@home': ['🏠 @منزل', '🏠 @home'],
+        '@errands': ['🚗 @مشاوير', '🚗 @errands'],
+        '@low-energy': ['🔋 @طاقة_هادئة', '🔋 @low-energy']
+      });
+      setSelectOptionsText('modalProjectStatus', {
+        active: ['نشط', 'Active'],
+        on_hold: ['معلق', 'On Hold'],
+        completed: ['مكتمل', 'Completed'],
+        archived: ['مؤرشف', 'Archived']
+      });
+      setSelectOptionsText('modalGoalArea', {
+        Work: ['العمل', 'Work'],
+        Learning: ['التعلم', 'Learning'],
+        Health: ['الصحة', 'Health'],
+        Finance: ['المال', 'Finance'],
+        Personal: ['شخصي', 'Personal']
+      });
 
       setElText('modalTaskHeader', 'تفاصيل المهمة', 'Task Details');
       setElText('lblModalTaskTitle', 'عنوان المهمة *', 'Task Title *');
@@ -2318,8 +2450,7 @@
       setElText('btnDisconnectDrive', 'فصل الحساب', 'Disconnect');
 
       applyZenModeUI();
-      renderTechComparisonTable();
-      renderOriginDiagnosticBanner();
+      if (state.currentView === 'habits') renderTechComparisonTable();
       window.MunjizSync.updateSyncStatusBadge();
     }
     window.applyThemeAndDir = applyThemeAndDir;
@@ -2392,20 +2523,36 @@
     function renderApp() {
       updateAlertHeaderButtons();
       renderKpis();
-      renderCategoriesFilter();
-      renderWorkspaceProjectAndPriorityFilters();
-      const filteredTasks = getWorkspaceFilteredTasks();
-      renderTasksList(filteredTasks);
-      renderTimeline();
-      renderMiniHabits();
-      if (state.splitSubLayout === 'kanban') window.MunjizPro.renderKanbanBoard(filteredTasks);
-      if (state.splitSubLayout === 'weekly') window.MunjizPro.renderWeeklyPlanner();
-      window.MunjizPro.renderProjectsModule();
-      window.MunjizPro.renderGoalsModule();
-      renderGtdModule();
-      renderEisenhowerMatrix();
-      renderHabitsModule();
-      window.MunjizPro.renderAnalyticsModule();
+      const activeView = state.currentView || 'split';
+      if (activeView === 'split') {
+        renderCategoriesFilter();
+        renderWorkspaceProjectAndPriorityFilters();
+        const filteredTasks = getWorkspaceFilteredTasks();
+        const sub = state.splitSubLayout || 'both';
+        if (sub === 'kanban') {
+          window.MunjizPro.renderKanbanBoard(filteredTasks);
+        } else if (sub === 'weekly') {
+          window.MunjizPro.renderWeeklyPlanner();
+        } else {
+          if (sub !== 'blocks') renderTasksList(filteredTasks);
+          if (sub !== 'tasks') {
+            renderTimeline();
+            renderMiniHabits();
+          }
+        }
+      } else if (activeView === 'projects') {
+        window.MunjizPro.renderProjectsModule();
+      } else if (activeView === 'goals') {
+        window.MunjizPro.renderGoalsModule();
+      } else if (activeView === 'gtd') {
+        renderGtdModule();
+      } else if (activeView === 'matrix') {
+        renderEisenhowerMatrix();
+      } else if (activeView === 'habits') {
+        renderHabitsModule();
+      } else if (activeView === 'analytics') {
+        window.MunjizPro.renderAnalyticsModule();
+      }
       renderFocusTimerWidget();
     }
     window.renderApp = renderApp;
@@ -3107,6 +3254,7 @@
     }
 
     function renderHabitsModule() {
+      renderTechComparisonTable();
       const container = document.getElementById('habitsCardsContainer');
       if (!container) return;
       const todayIso = E.getLocalIsoDate();
@@ -3640,20 +3788,31 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      // Instant initial paint before async IndexedDB resolves
+      // Synchronously hydrate from localStorage before first paint so theme, language & active view render without flash
+      window.MunjizSync.prehydrateFromLocalSync();
       window.MunjizSync.runWithoutDirtyTracking(() => {
+        applyNavigationDomOnly();
         applyThemeAndDir();
         renderApp();
       });
+      const preSig = E.computeCoreDataSignature(state);
+      const preView = state.currentView;
+      const preSub = state.splitSubLayout;
+      const preRemain = state.countdownRemainingSec;
+
       await window.MunjizSync.loadState();
-      window.MunjizSync.runWithoutDirtyTracking(() => {
-        applyThemeAndDir();
-        setSplitSubLayout(state.splitSubLayout || 'both');
-        if (state.currentView && state.currentView !== 'split') {
-          switchMainView(state.currentView);
-        }
-        renderApp();
-      });
+
+      const postSig = E.computeCoreDataSignature(state);
+      if (postSig !== preSig || state.currentView !== preView || state.splitSubLayout !== preSub) {
+        window.MunjizSync.runWithoutDirtyTracking(() => {
+          applyNavigationDomOnly();
+          applyThemeAndDir();
+          renderApp();
+        });
+      } else {
+        if (state.countdownRemainingSec !== preRemain) renderFocusTimerWidget();
+        window.MunjizSync.updateSyncStatusBadge();
+      }
       initDraggableFloatingTimer();
       window.MunjizPro.initGlobalKeyboardShortcuts();
       updateLiveClock();
