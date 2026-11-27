@@ -121,23 +121,23 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-start gap-2 min-w-0">
                     <input type="checkbox" ${t.completed ? 'checked' : ''} data-action="toggle-complete" data-task-id="${t.id}" class="mt-1 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
-                    <span dir="auto" class="bidi-aware text-xs sm:text-sm font-extrabold ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(root.getTaskTitle(t))}</span>
+                    <span dir="auto" class="bidi-aware text-sm sm:text-base font-extrabold leading-snug ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(root.getTaskTitle(t))}</span>
                   </div>
-                  <button type="button" data-action="edit-task" data-task-id="${t.id}" class="text-xs text-slate-400 hover:text-blue-500 px-1.5" title="${E.escapeHtml(tr('تعديل', 'Edit'))}">✎</button>
+                  <button type="button" data-action="edit-task" data-task-id="${t.id}" class="text-sm text-slate-400 hover:text-blue-500 px-1.5" title="${E.escapeHtml(tr('تعديل', 'Edit'))}">✎</button>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
                   <span class="px-2 py-0.5 rounded-full border font-bold ${pBadge.cls}">${E.escapeHtml(pBadge.label)}</span>
                   ${proj ? `<span class="px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-[#131c31] text-slate-700 dark:text-slate-300">${E.escapeHtml(proj.icon || '📁')} ${E.escapeHtml(getProjectName(proj))}</span>` : ''}
                   ${blocked ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 font-bold">🔒 ${E.escapeHtml(tr('معلقة', 'Blocked'))}</span>` : ''}
                   ${t.recurrence && t.recurrence !== 'none' ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-bold">🔁</span>` : ''}
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#1e293b] text-[11px] text-slate-500">
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#1e293b] text-xs text-slate-500">
                   <div class="flex items-center gap-2">
                     ${t.dueDate ? `<span>📅 ${E.escapeHtml(t.dueDate)}</span>` : ''}
                     ${subs.length > 0 ? `<span>☑️ ${subDone}/${subs.length}</span>` : ''}
                   </div>
                   <div class="flex items-center gap-1">
-                    <select data-action="move-kanban" data-task-id="${t.id}" class="bg-slate-50 dark:bg-[#131c31] text-[10px] font-bold px-1.5 py-1 rounded-lg border border-slate-200 dark:border-[#1e293b]">
+                    <select data-action="move-kanban" data-task-id="${t.id}" class="bg-slate-50 dark:bg-[#131c31] text-xs font-bold px-1.5 py-1 rounded-lg border border-slate-200 dark:border-[#1e293b]">
                       ${columns.map((opt) => `<option value="${opt.key}" ${opt.key === col.key ? 'selected' : ''}>${E.escapeHtml(tr(opt.ar, opt.en))}</option>`).join('')}
                     </select>
                     <button type="button" data-action="focus-task" data-task-id="${t.id}" class="px-2 py-1 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white font-extrabold transition">▶</button>

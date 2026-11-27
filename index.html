@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS 3.4.17 -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Static Precompiled Tailwind CSS (zero runtime JIT overhead or MutationObserver lag) -->
+  <link rel="stylesheet" href="./munjiz-tailwind.css" />
 
   <!-- Google Identity Services for Drive Sync -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -33,30 +33,6 @@
     // Prevent obsolete v15 Service Worker from injecting legacy patch script during SW upgrade
     window.__MUNJIZ_ROOT_FIX_V15_APPLIED__ = true;
     window.__MUNJIZ_V16_ENGINE__ = true;
-
-    if (typeof tailwind !== 'undefined') {
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
-              mono: ['JetBrains Mono', 'Inter', 'monospace']
-            },
-            colors: {
-              brand: {
-                50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
-                400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
-                800: '#1e40af', 900: '#1e3a8a'
-              },
-              dark: {
-                bg: '#070b14', surface: '#0e1525', card: '#131c31', border: '#1e293b'
-              }
-            }
-          }
-        }
-      };
-    }
   </script>
 
   <style>
@@ -89,7 +65,8 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.28); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(37, 99, 235, 0.55); }
-    .glass-panel { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .glass-panel { background-color: rgba(255, 255, 255, 0.96); }
+    html.dark .glass-panel { background-color: rgba(7, 11, 20, 0.96); }
 
     @keyframes pulseSlow {
       0%, 100% { transform: scale(1); opacity: 0.82; }
@@ -138,7 +115,7 @@
     body.zen-focus-active #mainWorkspaceContainer { max-width: 1320px; }
   </style>
 </head>
-<body data-text-align="auto" class="bg-[#f4f7fb] dark:bg-[#070b14] text-slate-800 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-200 pb-28 lg:pb-16">
+<body data-text-align="auto" class="bg-[#f4f7fb] dark:bg-[#070b14] text-slate-800 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white pb-28 lg:pb-16">
 
   <canvas id="pipMirrorCanvas" width="520" height="110" class="hidden"></canvas>
   <video id="pipMirrorVideo" muted playsinline class="hidden"></video>
@@ -1422,7 +1399,7 @@
             <input type="text" id="inputGoogleClientId" dir="ltr" onchange="handleOAuthConfigChange()" class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
           </div>
           <div>
-            <label id="lblDirectTokenLabel" class="block font-bold mb-1">رمز الوصول المباشر (اختياري لوضع file://):</label>
+            <label id="lblDirectTokenLabel" class="block font-bold mb-1">رمز الوصول المباشر (صلاحيته ساعة واحدة لوضع file:// — على الموقع استخدم الدخول بحساب Google):</label>
             <div class="flex items-center gap-2">
               <input type="password" id="inputDirectAccessToken" dir="ltr" placeholder="ya29.a0..." class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
               <button type="button" id="btnSaveDirectToken" onclick="MunjizSync.saveAndSyncDirectToken()" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-bold shrink-0">تفعيل</button>
@@ -1433,6 +1410,31 @@
             <button type="button" id="btnManualUploadDrive" onclick="MunjizSync.syncToGoogleDriveNow(true)" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">☁️ رفع فوري للسحابة</button>
             <button type="button" id="btnRestoreFromDrive" onclick="MunjizSync.restoreFromGoogleDriveNow(true)" class="py-2 px-3 rounded-xl bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 font-bold">📥 سحب من السحابة</button>
             <button type="button" id="btnDisconnectDrive" onclick="MunjizSync.disconnectGoogleDrive()" class="py-2 px-3 rounded-xl bg-rose-500/10 text-rose-500 font-bold">فصل الحساب</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/30 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 id="lblPerpetualSyncTitle" class="font-extrabold text-sm text-emerald-700 dark:text-emerald-300">♾️ 3. مزامنة دائمة 24/7 بدون انتهاء كل 60 دقيقة</h4>
+            <span id="badgePerpetualState" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">اختياري</span>
+          </div>
+          <p id="lblPerpetualSyncDesc" class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">متصفح Chrome ينهي جلسات OAuth كل 60 دقيقة لأسباب أمنية. للحصول على مزامنة أبدية مع Google Drive مجاناً دون إعادة تسجيل الدخول، انشر كود Google Apps Script على حسابك مرة واحدة والصق الرابط هنا:</p>
+          <div class="space-y-2">
+            <input type="url" id="inputAppsScriptUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
+            <div class="flex items-center gap-2">
+              <input type="text" id="inputAppsScriptSecret" dir="ltr" placeholder="Munjiz Secret Key..." class="w-full bg-white dark:bg-[#070b14] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#1e293b] font-mono text-[11px]" />
+              <button type="button" id="btnGenAppsScriptSecret" onclick="generateAndFillPerpetualSecret()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold shrink-0">🔑 رمز سري</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" id="btnCopyAppsScriptCode" onclick="copyPerpetualScriptCode()" class="py-2 px-3 rounded-xl bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-bold">📋 نسخ كود السكربت</button>
+            <button type="button" id="btnSavePerpetualSync" onclick="saveAndTestPerpetualSync()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">♾️ حفظ وتفعيل 24/7</button>
+            <button type="button" id="btnToggleScriptSteps" onclick="togglePerpetualHelpBox()" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">📖 خطوات التفعيل (1 دقيقة)</button>
+          </div>
+          <div id="perpetualHelpBox" class="hidden p-3 rounded-xl bg-white/80 dark:bg-[#070b14] border border-emerald-500/20 text-[11px] text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+            <p id="lblPerpStep1">1. اضغط <strong>🔑 رمز سري</strong> ثم <strong>📋 نسخ كود السكربت</strong>.</p>
+            <p id="lblPerpStep2">2. افتح <a href="https://script.google.com" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 underline font-bold">script.google.com</a> واضغط <strong>New Project</strong> والصق الكود واحفظه.</p>
+            <p id="lblPerpStep3">3. اختر <strong>Deploy ← New deployment ← Web app</strong>، واضبط <strong>Execute as: Me</strong> و<strong>Who has access: Anyone</strong>، ثم انسخ رابط <code>/exec</code> وضعه بالأعلى واضغط <strong>♾️ حفظ وتفعيل 24/7</strong>.</p>
           </div>
         </div>
       </div>
@@ -1501,8 +1503,16 @@
   <script>
     (function setupSwRegistration() {
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let swReloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadController && !swReloading) {
+            swReloading = true;
+            window.location.reload();
+          }
+        });
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').then((reg) => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             try { reg.update(); } catch (e) {}
             if ('sync' in reg && window.state && window.state.pendingOfflineCloudSync) {
               reg.sync.register('munjiz-offline-sync').catch(() => {});
@@ -1579,7 +1589,9 @@
       lastCloudSync: null,
       userEmail: '',
       userName: '',
-      userPicture: ''
+      userPicture: '',
+      appsScriptUrl: '',
+      appsScriptSecret: ''
     };
 
     window.diskFileHandle = null;
@@ -2441,6 +2453,13 @@
       setElText('lblSyncModalHeader', '☁️ مركز المزامنة التلقائية الشامل', '☁️ Unified Auto-Sync & Diagnostics');
       setElText('lblDiskSyncTitle', '💾 1. المزامنة المباشرة مع القرص', '💾 1. Direct Local Disk Sync');
       setElText('lblCloudSyncTitle', '☁️ 2. خيارات المزامنة السحابية المتقدمة', '☁️ 2. Cloud Sync Controls');
+      setElText('lblDirectTokenLabel', 'رمز الوصول المباشر (صلاحيته ساعة واحدة لوضع file:// — على الموقع استخدم الدخول بحساب Google):', 'Direct Access Token (1h temporary token for file:// — on HTTPS use Google Sign-In):');
+      setElText('lblPerpetualSyncTitle', '♾️ 3. مزامنة دائمة 24/7 بدون انتهاء كل 60 دقيقة', '♾️ 3. Perpetual 24/7 Sync (No 60-Min Expiry)');
+      setElText('lblPerpetualSyncDesc', 'متصفح Chrome ينهي جلسات OAuth كل 60 دقيقة لأسباب أمنية. للحصول على مزامنة أبدية مع Google Drive مجاناً دون إعادة تسجيل الدخول، انشر كود Google Apps Script على حسابك مرة واحدة والصق الرابط هنا:', 'Chrome expires browser OAuth sessions every 60 mins. For free 24/7 perpetual Google Drive sync without ever re-signing in, deploy the Google Apps Script snippet once in your account and paste its URL here:');
+      setElText('btnGenAppsScriptSecret', '🔑 رمز سري', '🔑 Secret');
+      setElText('btnCopyAppsScriptCode', '📋 نسخ كود السكربت', '📋 Copy Script');
+      setElText('btnSavePerpetualSync', '♾️ حفظ وتفعيل 24/7', '♾️ Save & Enable 24/7');
+      setElText('btnToggleScriptSteps', '📖 خطوات التفعيل (1 دقيقة)', '📖 Setup Guide (1 min)');
       setElText('btnLinkDiskAutoFile', '🔗 ربط ملف قرص', '🔗 Link Disk File');
       setElText('btnSaveDiskCopyNow', 'تصدير JSON', 'Export JSON');
       setElText('btnOpenDiskFileNow', '📂 استعادة ملف', '📂 Restore File');
@@ -2691,10 +2710,10 @@
         const dispNotes = getTaskNotes(t);
 
         const subtasksHtml = subs.length > 0 ? `
-          <div class="mt-3 pt-2.5 border-t border-slate-200/60 dark:border-[#1e293b] space-y-1.5">
+          <div class="mt-3 pt-2.5 border-t border-slate-200/60 dark:border-[#1e293b] space-y-2">
             ${subs.map((s) => `
-              <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input type="checkbox" ${s.done ? 'checked' : ''} data-sub-task="${E.escapeHtml(t.id)}" data-sub-id="${E.escapeHtml(s.id)}" class="rounded accent-blue-600 w-3.5 h-3.5 shrink-0" />
+              <label class="flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" ${s.done ? 'checked' : ''} data-sub-task="${E.escapeHtml(t.id)}" data-sub-id="${E.escapeHtml(s.id)}" class="rounded accent-blue-600 w-4 h-4 shrink-0" />
                 <span dir="auto" class="bidi-aware ${s.done ? 'line-through text-slate-400' : ''}">${E.escapeHtml(getSubtaskText(s))}</span>
               </label>
             `).join('')}
@@ -2702,35 +2721,35 @@
         ` : '';
 
         return `
-          <div class="app-card p-4 sm:p-5 rounded-2xl border transition-all ${isFocused ? 'bg-blue-600/5 border-blue-500/60 shadow-md' : 'bg-slate-50/70 dark:bg-[#131c31]/80 border-slate-200/90 dark:border-[#1e293b]'}">
+          <div class="app-card p-4 sm:p-5 rounded-2xl border ${isFocused ? 'bg-blue-600/5 border-blue-500/60 shadow-md' : 'bg-slate-50/70 dark:bg-[#131c31]/80 border-slate-200/90 dark:border-[#1e293b]'}">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-3 min-w-0 flex-1">
-                <input type="checkbox" ${t.completed ? 'checked' : ''} data-task-toggle="${E.escapeHtml(t.id)}" class="mt-1 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+                <input type="checkbox" ${t.completed ? 'checked' : ''} data-task-toggle="${E.escapeHtml(t.id)}" class="mt-1 w-4 h-4 sm:w-5 sm:h-5 rounded accent-blue-600 cursor-pointer shrink-0" />
                 <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span dir="auto" class="bidi-aware font-extrabold text-sm sm:text-base ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(dispTitle)}</span>
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${pb.cls}">${E.escapeHtml(pb.label)}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${qb.cls}">${qb.text}</span>
-                    ${proj ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-[#070b14] text-slate-700 dark:text-slate-300">${E.escapeHtml(proj.icon || '📁')} ${E.escapeHtml(window.MunjizPro.getProjectName(proj))}</span>` : ''}
-                    ${blocked ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500">🔒 ${E.escapeHtml(tr('تعتمد على مهمة', 'Blocked'))}</span>` : ''}
-                    ${t.recurrence && t.recurrence !== 'none' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500">🔁 ${E.escapeHtml(t.recurrence)}</span>` : ''}
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span dir="auto" class="bidi-aware font-extrabold text-base sm:text-lg leading-snug ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(dispTitle)}</span>
+                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${pb.cls}">${E.escapeHtml(pb.label)}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${qb.cls}">${qb.text}</span>
+                    ${proj ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[#070b14] text-slate-700 dark:text-slate-300">${E.escapeHtml(proj.icon || '📁')} ${E.escapeHtml(window.MunjizPro.getProjectName(proj))}</span>` : ''}
+                    ${blocked ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500">🔒 ${E.escapeHtml(tr('تعتمد على مهمة', 'Blocked'))}</span>` : ''}
+                    ${t.recurrence && t.recurrence !== 'none' ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500">🔁 ${E.escapeHtml(t.recurrence)}</span>` : ''}
                   </div>
-                  ${dispNotes ? `<p dir="auto" class="bidi-aware text-xs text-slate-500 dark:text-slate-400 mt-1.5">${E.escapeHtml(dispNotes)}</p>` : ''}
-                  <div class="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  ${dispNotes ? `<p dir="auto" class="bidi-aware text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${E.escapeHtml(dispNotes)}</p>` : ''}
+                  <div class="flex flex-wrap items-center gap-3 mt-2.5 text-xs text-slate-500 dark:text-slate-400">
                     ${t.dueDate ? `<span class="font-mono font-bold ${isOverdue ? 'text-rose-500' : ''}">📅 ${E.escapeHtml(t.dueDate)}${isOverdue ? ` (${E.escapeHtml(tr('متأخر', 'Overdue'))})` : ''}</span>` : ''}
                     <span>🕒 ${E.escapeHtml(t.startTime)} - ${E.escapeHtml(t.endTime)} (${t.durationMins}${tr('د', 'm')})</span>
                     <span>📂 ${E.escapeHtml(getCategoryDisplayName(t.category))}</span>
                     <span class="font-mono text-blue-600 dark:text-blue-400">${E.escapeHtml(getContextDisplayName(t.gtdContext))}</span>
                     ${subs.length > 0 ? `<span class="text-blue-500 font-bold">☑️ ${subDone}/${subs.length}</span>` : ''}
-                    <span class="text-emerald-600 dark:text-emerald-400 font-mono font-bold bg-emerald-500/10 px-2 py-0.5 rounded-lg">⏱️ <span data-task-tracked-id="${E.escapeHtml(t.id)}">${E.formatHMS(t.trackedSeconds || 0)}</span></span>
+                    <span class="text-emerald-600 dark:text-emerald-400 font-mono font-bold bg-emerald-500/10 px-2.5 py-0.5 rounded-lg">⏱️ <span data-task-tracked-id="${E.escapeHtml(t.id)}">${E.formatHMS(t.trackedSeconds || 0)}</span></span>
                   </div>
                   ${subtasksHtml}
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-task-focus="${E.escapeHtml(t.id)}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isFocused ? 'bg-blue-600 text-white' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white'}">🎯 ${E.escapeHtml(tr('تركيز', 'Focus'))}</button>
-                <button type="button" data-task-edit="${E.escapeHtml(t.id)}" class="p-2 rounded-xl text-xs bg-slate-200/70 dark:bg-slate-800 hover:text-blue-500">✎</button>
-                <button type="button" data-task-del="${E.escapeHtml(t.id)}" class="p-2 rounded-xl text-xs bg-slate-200/70 dark:bg-slate-800 hover:text-rose-500">🗑</button>
+                <button type="button" data-task-focus="${E.escapeHtml(t.id)}" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isFocused ? 'bg-blue-600 text-white' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white'}">🎯 ${E.escapeHtml(tr('تركيز', 'Focus'))}</button>
+                <button type="button" data-task-edit="${E.escapeHtml(t.id)}" class="p-2 rounded-xl text-sm bg-slate-200/70 dark:bg-slate-800 hover:text-blue-500">✎</button>
+                <button type="button" data-task-del="${E.escapeHtml(t.id)}" class="p-2 rounded-xl text-sm bg-slate-200/70 dark:bg-slate-800 hover:text-rose-500">🗑</button>
               </div>
             </div>
           </div>
@@ -2763,7 +2782,7 @@
       }
 
       if (analysis.blocks.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${E.escapeHtml(tr('لا توجد فترات مجدولة لليوم بعد.', 'No time blocks scheduled for today yet.'))}</p>`;
+        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">${E.escapeHtml(tr('لا توجد فترات مجدولة لليوم بعد.', 'No time blocks scheduled for today yet.'))}</p>`;
         return;
       }
 
@@ -2782,12 +2801,12 @@
               <div class="w-1.5 h-9 rounded-full shrink-0" style="background:${E.escapeHtml(t.color || '#2563eb')}"></div>
               <div class="min-w-0">
                 <div class="font-mono text-xs font-extrabold ${hasConflict ? 'text-rose-500' : 'text-blue-600 dark:text-blue-400'}">${E.escapeHtml(t.startTime)} → ${E.escapeHtml(t.endTime)} ${hasConflict ? '⚠️' : ''}</div>
-                <div dir="auto" class="bidi-aware text-xs font-bold truncate ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(getTaskTitle(t))}</div>
+                <div dir="auto" class="bidi-aware text-sm font-bold truncate ${t.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${E.escapeHtml(getTaskTitle(t))}</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-500">⏱️ <span data-task-tracked-id="${E.escapeHtml(t.id)}">${E.formatHMS(t.trackedSeconds || 0)}</span></span>
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-xl bg-white dark:bg-[#070b14] text-slate-500 border border-slate-200/60 dark:border-[#1e293b]">${t.durationMins}${tr('د', 'm')}</span>
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-500">⏱️ <span data-task-tracked-id="${E.escapeHtml(t.id)}">${E.formatHMS(t.trackedSeconds || 0)}</span></span>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-xl bg-white dark:bg-[#070b14] text-slate-500 border border-slate-200/60 dark:border-[#1e293b]">${t.durationMins}${tr('د', 'm')}</span>
             </div>
           </div>
         `;
@@ -2807,8 +2826,8 @@
             <div class="flex items-center gap-2.5 min-w-0">
               <input type="checkbox" ${doneToday ? 'checked' : ''} data-mini-habit-id="${E.escapeHtml(h.id)}" class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
               <div class="min-w-0">
-                <p dir="auto" class="bidi-aware text-xs font-bold truncate ${doneToday ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${isPos ? '🌱' : '🛡️'} ${E.escapeHtml(getHabitField(h, 'title'))}</p>
-                <p dir="auto" class="bidi-aware text-[11px] text-slate-500 truncate">${E.escapeHtml(isPos ? getHabitField(h, 'law3Easy') : getHabitField(h, 'law1Invisible'))}</p>
+                <p dir="auto" class="bidi-aware text-sm font-bold truncate ${doneToday ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${isPos ? '🌱' : '🛡️'} ${E.escapeHtml(getHabitField(h, 'title'))}</p>
+                <p dir="auto" class="bidi-aware text-xs text-slate-500 dark:text-slate-400 truncate">${E.escapeHtml(isPos ? getHabitField(h, 'law3Easy') : getHabitField(h, 'law1Invisible'))}</p>
               </div>
             </div>
             <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">🔥 ${h.streak || 0}</span>
@@ -3733,8 +3752,11 @@
     function openDriveModal() {
       const el = document.getElementById('driveModalOverlay');
       const clientInp = document.getElementById('inputGoogleClientId'), autoChk = document.getElementById('chkAutoDriveSync');
+      const perpUrlInp = document.getElementById('inputAppsScriptUrl'), perpSecInp = document.getElementById('inputAppsScriptSecret');
       if (clientInp) clientInp.value = oauthConfig.clientId || window.MunjizSync.DEFAULT_GOOGLE_CLIENT_ID;
       if (autoChk) autoChk.checked = Boolean(oauthConfig.autoSync);
+      if (perpUrlInp) perpUrlInp.value = oauthConfig.appsScriptUrl || '';
+      if (perpSecInp) perpSecInp.value = oauthConfig.appsScriptSecret || '';
       renderOriginDiagnosticBanner();
       window.MunjizSync.renderGoogleAccountUI();
       if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
@@ -3748,6 +3770,67 @@
       window.MunjizSync.saveOAuthConfig();
     }
     window.handleOAuthConfigChange = handleOAuthConfigChange;
+
+    function generateAndFillPerpetualSecret() {
+      const secInp = document.getElementById('inputAppsScriptSecret');
+      const sec = window.MunjizSync.generateRandomSyncSecret();
+      if (secInp) secInp.value = sec;
+      oauthConfig.appsScriptSecret = sec;
+      window.MunjizSync.saveOAuthConfig();
+      showToast(tr('🔑 تم إنشاء رمز سري عشوائي وحفظه', '🔑 Random secret generated & saved'), 'info');
+    }
+    window.generateAndFillPerpetualSecret = generateAndFillPerpetualSecret;
+
+    async function copyPerpetualScriptCode() {
+      const secInp = document.getElementById('inputAppsScriptSecret');
+      let sec = (secInp && secInp.value.trim()) || oauthConfig.appsScriptSecret || '';
+      if (sec.length < 8) {
+        sec = window.MunjizSync.generateRandomSyncSecret();
+        if (secInp) secInp.value = sec;
+        oauthConfig.appsScriptSecret = sec;
+        window.MunjizSync.saveOAuthConfig();
+      }
+      const code = window.MunjizSync.generateAppsScriptCode(sec);
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(tr('📋 تم نسخ كود Google Apps Script! الصقه في script.google.com', '📋 Apps Script code copied! Paste in script.google.com'), 'success');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = code; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+        showToast(tr('📋 تم نسخ كود Google Apps Script!', '📋 Apps Script code copied!'), 'success');
+      }
+      const box = document.getElementById('perpetualHelpBox');
+      if (box) box.classList.remove('hidden');
+    }
+    window.copyPerpetualScriptCode = copyPerpetualScriptCode;
+
+    async function saveAndTestPerpetualSync() {
+      const urlVal = (document.getElementById('inputAppsScriptUrl')?.value || '').trim();
+      const secVal = (document.getElementById('inputAppsScriptSecret')?.value || '').trim();
+      if (!urlVal.startsWith('https://script.google.com/')) {
+        showToast(tr('⚠️ أدخل رابط Web App الصحيح من script.google.com', '⚠️ Enter a valid https://script.google.com/... Web App URL'), 'warn');
+        return;
+      }
+      if (secVal.length < 8) {
+        showToast(tr('⚠️ أنشئ أو أدخل رمزاً سرياً (8 أحرف على الأقل)', '⚠️ Enter or generate a Secret Key (min 8 chars)'), 'warn');
+        return;
+      }
+      const ok = await window.MunjizSync.configureAppsScriptSync(urlVal, secVal, true);
+      showToast(
+        ok
+          ? tr('♾️ تم تفعيل والمزامنة الدائمة 24/7 مع Google Drive بنجاح!', '♾️ 24/7 Perpetual Google Drive sync active!')
+          : tr('⚠️ تعذر الاتصال بالرابط — تأكد من النشر كـ Web App (Anyone)', '⚠️ Could not connect — verify Web App is deployed with Anyone access'),
+        ok ? 'success' : 'warn'
+      );
+    }
+    window.saveAndTestPerpetualSync = saveAndTestPerpetualSync;
+
+    function togglePerpetualHelpBox() {
+      const box = document.getElementById('perpetualHelpBox');
+      if (box) box.classList.toggle('hidden');
+    }
+    window.togglePerpetualHelpBox = togglePerpetualHelpBox;
 
     function exportBackupJsonFile() {
       const jsonString = JSON.stringify(Object.assign({}, state, { id: 'primary_workspace', lastSaved: Date.now() }), null, 2);

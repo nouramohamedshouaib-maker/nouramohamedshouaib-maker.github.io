@@ -446,5 +446,187 @@ test('In-flight cloud reconcile/poll never clobbers user UI clicks and prehydrat
   assert.equal(context.state.zenMode, true);
   assert.equal(context.state.currentView, 'gtd');
   assert.equal(navDomSyncCalls, 0);
+
+  // 3. After syncToGoogleDriveNow succeeds with no newer local edits, session dirty flag resets cleanly
+  const upOk = await context.MunjizSync.syncToGoogleDriveNow(false, false);
+  assert.equal(upOk, true);
+  const diag = context.MunjizSync.getSyncDiagnostics();
+  assert.equal(diag.hasLocalDirtyEdits, false);
+  assert.equal(diag.hasRealUserEditsInCurrentSession, false);
+});
+
+test('Perpetual 24/7 Apps Script Bridge syncs automatically even when 60m OAuth token has expired', async () => {
+  const storageMap = new Map();
+  const mockLocalStorage = {
+    getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+    setItem: (k, v) => storageMap.set(k, String(v)),
+    removeItem: (k) => storageMap.delete(k)
+  };
+
+  let bridgeCalls = [];
+  let remoteDriveFile = {
+    id: 'primary_workspace',
+    lastSaved: 8000000,
+    tasks: [E.normalizeTask({ id: 'perp_t1', title: 'Perpetual Remote Task', trackedSeconds: 45 })],
+    projects: [],
+    goals: [],
+    habits: []
+  };
+
+  const mockFetch = async (url, opts) => {
+    if (String(url).startsWith('https://script.google.com/macros/s/test-deploy/exec')) {
+      assert.equal(opts.headers['Content-Type'], 'text/plain;charset=utf-8');
+      assert.equal(opts.redirect, 'follow');
+      const req = JSON.parse(opts.body);
+      assert.equal(req.secret, 'mjz_super_secret_12345');
+      bridgeCalls.push(req.action);
+      if (req.action === 'load') {
+        return { ok: true, status: 200, json: async () => ({ ok: true, found: true, cloudData: remoteDriveFile, modifiedTimeMs: remoteDriveFile.lastSaved }) };
+      }
+      if (req.action === 'save') {
+        remoteDriveFile = req.payload;
+        return { ok: true, status: 200, json: async () => ({ ok: true, fileId: 'drv_1', modifiedTimeMs: remoteDriveFile.lastSaved }) };
+      }
+    }
+    throw new Error('Unexpected URL: ' + url);
+  };
+
+  const context = {
+    MunjizEngine: E,
+    console, Date, Math, JSON, Number, String, Boolean, Array, Object, Set, Map, Promise, Error,
+    encodeURIComponent, setTimeout, clearTimeout,
+    setInterval: () => 1, clearInterval: () => {},
+    localStorage: mockLocalStorage,
+    navigator: { onLine: true },
+    location: { protocol: 'https:', origin: 'https://nouramohamedshouaib-maker.github.io', hostname: 'nouramohamedshouaib-maker.github.io' },
+    document: { visibilityState: 'visible', title: 'Munjiz', getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    fetch: mockFetch,
+    addEventListener: () => {}
+  };
+  context.window = context;
+  context.globalThis = context;
+  context.state = { id: 'primary_workspace', lang: 'ar', theme: 'dark', tasks: [], projects: [], goals: [], habits: [], categories: [], lastSaved: 1000 };
+  // Expired OAuth token (> 60m old) + configured Perpetual Apps Script Bridge
+  context.oauthConfig = {
+    id: 'oauth_config',
+    clientId: 'test',
+    accessToken: 'ya29.expired_token',
+    tokenExpiry: Date.now() - 3600000,
+    autoSync: true,
+    appsScriptUrl: 'https://script.google.com/macros/s/test-deploy/exec',
+    appsScriptSecret: 'mjz_super_secret_12345'
+  };
+
+  const syncCode = fs.readFileSync(path.join(__dirname, '..', 'munjiz-sync.js'), 'utf8');
+  vm.runInNewContext(syncCode, context);
+
+  assert.equal(context.MunjizSync.isOAuthTokenValid(), false);
+  assert.equal(context.MunjizSync.isAppsScriptConfigured(), true);
+
+  await context.MunjizSync.loadState();
+  const pulled = await context.MunjizSync.smartReconcileWithGoogleCloud(false);
+  assert.equal(pulled, true);
+  assert.equal(context.state.tasks[0].id, 'perp_t1');
+  assert.equal(bridgeCalls.includes('load'), true);
+
+  // Edit locally and save -> auto-uploads seamlessly via Apps Script despite expired OAuth token!
+  context.state.tasks[0].title = 'Updated Without 60m Re-Auth';
+  context.state.tasks[0].updatedAt = Date.now();
+  await context.MunjizSync.saveState(true);
+  await new Promise((r) => setTimeout(r, 350));
+  assert.equal(bridgeCalls.includes('save'), true);
+  assert.equal(remoteDriveFile.tasks[0].title, 'Updated Without 60m Re-Auth');
+  assert.equal(context.MunjizSync.getSyncDiagnostics().hasLocalDirtyEdits, false);
+  assert.equal(context.MunjizSync.getSyncDiagnostics().hasRealUserEditsInCurrentSession, false);
+});
+
+test('Quick-close local dirty outbox edits are never overwritten even if cloud timestamp is newer', async () => {
+  const storageMap = new Map();
+  const mockLocalStorage = {
+    getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+    setItem: (k, v) => storageMap.set(k, String(v)),
+    removeItem: (k) => storageMap.delete(k)
+  };
+
+  // Simulate user edited & closed immediately before upload finished (`dirtyTs = 5000`)
+  const localOutbox = {
+    id: 'primary_workspace',
+    lastSaved: 5000,
+    tasks: [
+      E.normalizeTask({ id: 't_shared', title: 'Old Title', trackedSeconds: 100, updatedAt: 4000 }),
+      E.normalizeTask({ id: 't_quick_close', title: 'Added Before Instant Close', trackedSeconds: 0, updatedAt: 5000 })
+    ],
+    projects: [],
+    goals: [],
+    habits: []
+  };
+  mockLocalStorage.setItem('munjiz_offline_outbox_v16', JSON.stringify(localOutbox));
+  mockLocalStorage.setItem('munjiz_dirty_edits_ts_v16', '5000');
+
+  // Meanwhile cloud already had a newer edit (`lastSaved = 6000`) from another device
+  let uploadedSnapshot = null;
+  let cloudSnapshot = {
+    id: 'primary_workspace',
+    lastSaved: 6000,
+    tasks: [
+      E.normalizeTask({ id: 't_shared', title: 'Other Device Task Edit', trackedSeconds: 50, updatedAt: 6000 })
+    ],
+    projects: [],
+    goals: [],
+    habits: []
+  };
+
+  const mockFetch = async (url, opts) => {
+    if (String(url).startsWith('https://script.google.com/macros/s/test-deploy/exec')) {
+      const req = JSON.parse(opts.body);
+      if (req.action === 'load') {
+        return { ok: true, status: 200, json: async () => ({ ok: true, found: true, cloudData: cloudSnapshot, modifiedTimeMs: 6000 }) };
+      }
+      if (req.action === 'save') {
+        uploadedSnapshot = req.payload;
+        cloudSnapshot = req.payload;
+        return { ok: true, status: 200, json: async () => ({ ok: true, fileId: 'drv_1', modifiedTimeMs: uploadedSnapshot.lastSaved }) };
+      }
+    }
+    throw new Error('Unexpected URL');
+  };
+
+  const context = {
+    MunjizEngine: E,
+    console, Date, Math, JSON, Number, String, Boolean, Array, Object, Set, Map, Promise, Error,
+    encodeURIComponent, setTimeout, clearTimeout,
+    setInterval: () => 1, clearInterval: () => {},
+    localStorage: mockLocalStorage,
+    navigator: { onLine: true },
+    location: { protocol: 'https:', origin: 'https://nouramohamedshouaib-maker.github.io', hostname: 'nouramohamedshouaib-maker.github.io' },
+    document: { visibilityState: 'visible', title: 'Munjiz', getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    fetch: mockFetch,
+    addEventListener: () => {}
+  };
+  context.window = context;
+  context.globalThis = context;
+  context.state = { id: 'primary_workspace', lang: 'ar', theme: 'dark', tasks: [], projects: [], goals: [], habits: [], categories: [], lastSaved: 0 };
+  context.oauthConfig = {
+    id: 'oauth_config',
+    clientId: 'test',
+    autoSync: true,
+    lastCloudSync: 3000,
+    appsScriptUrl: 'https://script.google.com/macros/s/test-deploy/exec',
+    appsScriptSecret: 'mjz_super_secret_12345'
+  };
+
+  const syncCode = fs.readFileSync(path.join(__dirname, '..', 'munjiz-sync.js'), 'utf8');
+  vm.runInNewContext(syncCode, context);
+
+  await context.MunjizSync.loadState();
+  await context.MunjizSync.smartReconcileWithGoogleCloud(false);
+
+  // BOTH edits must survive: local task added right before instant close AND remote device update + max trackedSeconds!
+  const taskIds = context.state.tasks.map((t) => t.id);
+  assert.equal(taskIds.includes('t_quick_close'), true);
+  assert.equal(taskIds.includes('t_shared'), true);
+  assert.equal(context.state.tasks.find((t) => t.id === 't_shared').title, 'Other Device Task Edit');
+  assert.equal(context.state.tasks.find((t) => t.id === 't_shared').trackedSeconds, 100);
+  assert.ok(uploadedSnapshot && uploadedSnapshot.tasks.some((t) => t.id === 't_quick_close'));
 });
 

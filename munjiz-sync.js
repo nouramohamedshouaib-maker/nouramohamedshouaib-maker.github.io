@@ -55,6 +55,182 @@
   let isCloudSyncInProgress = false;
   let lastSyncError = null;
   let lastSyncBadgeStatus = 'saved_local';
+  let lastSilentRefreshAttemptAt = 0;
+
+  function hasSavedGoogleConnection() {
+    return Boolean(
+      root.oauthConfig &&
+      (root.oauthConfig.userEmail || root.oauthConfig.lastCloudSync || root.oauthConfig.driveFileId || root.oauthConfig.accessToken)
+    );
+  }
+
+  function isAppsScriptConfigured() {
+    const cfg = root.oauthConfig;
+    return Boolean(
+      cfg &&
+      typeof cfg.appsScriptUrl === 'string' &&
+      cfg.appsScriptUrl.trim().startsWith('https://script.google.com/') &&
+      typeof cfg.appsScriptSecret === 'string' &&
+      cfg.appsScriptSecret.trim().length >= 8
+    );
+  }
+
+  function generateRandomSyncSecret() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let out = 'mjz_';
+    for (let i = 0; i < 28; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
+  function generateAppsScriptCode(secretVal) {
+    const sec = (secretVal || (root.oauthConfig && root.oauthConfig.appsScriptSecret) || generateRandomSyncSecret()).trim();
+    return `const MUNJIZ_SYNC_SECRET = ${JSON.stringify(sec)};
+const BACKUP_FILE_NAME = 'munjiz_planner_backup.json';
+
+function jsonReply(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return jsonReply({ ok: true, service: 'Munjiz Perpetual Drive Bridge' });
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const req = JSON.parse(raw);
+    if (!req || req.secret !== MUNJIZ_SYNC_SECRET) {
+      return jsonReply({ ok: false, error: 'Unauthorized' });
+    }
+    const targetName = req.fileName || BACKUP_FILE_NAME;
+    const files = DriveApp.getFilesByName(targetName);
+    let targetFile = null;
+    while (files.hasNext()) {
+      const f = files.next();
+      if (!targetFile || f.getLastUpdated().getTime() > targetFile.getLastUpdated().getTime()) {
+        targetFile = f;
+      }
+    }
+
+    if (req.action === 'load') {
+      if (!targetFile) {
+        return jsonReply({ ok: true, found: false, cloudData: null, modifiedTimeMs: 0 });
+      }
+      const txt = targetFile.getBlob().getDataAsString('UTF-8');
+      const parsed = txt ? JSON.parse(txt) : null;
+      return jsonReply({
+        ok: true,
+        found: Boolean(parsed),
+        cloudData: parsed,
+        modifiedTimeMs: targetFile.getLastUpdated().getTime()
+      });
+    }
+
+    if (req.action === 'save') {
+      const bodyStr = JSON.stringify(req.payload || {});
+      if (targetFile) {
+        targetFile.setContent(bodyStr);
+      } else {
+        targetFile = DriveApp.createFile(targetName, bodyStr, MimeType.PLAIN_TEXT);
+      }
+      return jsonReply({
+        ok: true,
+        fileId: targetFile.getId(),
+        modifiedTimeMs: targetFile.getLastUpdated().getTime()
+      });
+    }
+
+    return jsonReply({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonReply({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}`;
+  }
+
+  function getUtf8ByteLength(str) {
+    if (!str) return 0;
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str).length;
+    let bytes = 0;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      if (c < 0x80) bytes += 1;
+      else if (c < 0x800) bytes += 2;
+      else if (c >= 0xD800 && c <= 0xDBFF) { bytes += 4; i++; }
+      else bytes += 3;
+    }
+    return bytes;
+  }
+
+  async function callAppsScriptBridge(action, payloadObj, useKeepalive) {
+    if (!isAppsScriptConfigured()) {
+      throw new Error('Apps Script Bridge not configured');
+    }
+    const url = root.oauthConfig.appsScriptUrl.trim();
+    const secret = root.oauthConfig.appsScriptSecret.trim();
+    const body = JSON.stringify({
+      secret,
+      action,
+      fileName: DRIVE_BACKUP_FILENAME,
+      payload: payloadObj || null
+    });
+    const fetchOpts = {
+      method: 'POST',
+      mode: 'cors',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body
+    };
+    if (useKeepalive && getUtf8ByteLength(body) < 62000) {
+      fetchOpts.keepalive = true;
+    }
+    const res = await fetch(url, fetchOpts);
+    if (!res.ok) {
+      throw new Error(`Apps Script HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    if (!data || data.ok === false) {
+      throw new Error((data && data.error) || 'Apps Script error');
+    }
+    return data;
+  }
+
+  async function configureAppsScriptSync(urlVal, secretVal, testNow) {
+    if (!root.oauthConfig) return false;
+    root.oauthConfig.appsScriptUrl = String(urlVal || '').trim();
+    root.oauthConfig.appsScriptSecret = String(secretVal || '').trim();
+    root.oauthConfig.autoSync = true;
+    await saveOAuthConfig();
+    renderGoogleAccountUI();
+    updateSyncStatusBadge(isAppsScriptConfigured() ? 'synced_perpetual' : 'saved_local');
+    if (testNow && isAppsScriptConfigured()) {
+      return await smartReconcileWithGoogleCloud(true, { isSignInFlow: false });
+    }
+    return true;
+  }
+
+  function waitForGoogleGsi(timeoutMs) {
+    if (typeof window === 'undefined') return Promise.resolve(false);
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+      return Promise.resolve(true);
+    }
+    return new Promise((resolve) => {
+      const start = Date.now();
+      const limit = Number(timeoutMs) || 3500;
+      const timer = setInterval(() => {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          clearInterval(timer);
+          resolve(true);
+        } else if (Date.now() - start >= limit) {
+          clearInterval(timer);
+          resolve(false);
+        }
+      }, 120);
+    });
+  }
 
   // Clean obsolete v14 dirty keys that caused false dirty flags
   try {
@@ -535,9 +711,9 @@
     return (root.oauthConfig && root.oauthConfig.driveFileId) ? root.oauthConfig.driveFileId : null;
   }
 
-  async function ensureFreshDriveAccessToken(interactiveAllowed) {
+  async function ensureFreshDriveAccessToken(interactiveAllowed, forceRefresh) {
     if (!root.oauthConfig) return null;
-    if (isOAuthTokenValid()) {
+    if (!forceRefresh && isOAuthTokenValid()) {
       if (!root.oauthConfig.userEmail) {
         fetchAndSaveGoogleUserProfile(root.oauthConfig.accessToken).catch(() => {});
       }
@@ -560,18 +736,20 @@
 
     const clientId = getActiveClientId();
     root.oauthConfig.clientId = clientId;
-    if (!clientId || !window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-      return null;
+    if (!clientId) return null;
+
+    if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+      if (interactiveAllowed) return null;
+      const gsiReady = await waitForGoogleGsi(3500);
+      if (!gsiReady) return null;
     }
 
-    const hasPriorConnection = Boolean(
-      root.oauthConfig.userEmail || root.oauthConfig.lastCloudSync || root.oauthConfig.driveFileId || root.oauthConfig.accessToken
-    );
-    if (!interactiveAllowed && !hasPriorConnection) {
+    if (!interactiveAllowed && !hasSavedGoogleConnection()) {
       return null;
     }
 
     if (silentRefreshPromise) return silentRefreshPromise;
+    if (!interactiveAllowed) lastSilentRefreshAttemptAt = Date.now();
 
     silentRefreshPromise = new Promise((resolve) => {
       let settled = false;
@@ -579,9 +757,10 @@
         if (!settled) {
           settled = true;
           silentRefreshPromise = null;
+          lastSyncError = 'Session refresh timed out — click Sync to renew';
           resolve(null);
         }
-      }, interactiveAllowed ? 60000 : 8000);
+      }, interactiveAllowed ? 60000 : 3500);
 
       try {
         const userHint = root.oauthConfig.userEmail || undefined;
@@ -591,6 +770,7 @@
           prompt: interactiveAllowed ? '' : 'none',
           hint: userHint,
           login_hint: userHint,
+          use_fedcm_for_prompt: true,
           callback: async (resp) => {
             clearTimeout(timer);
             if (settled) return;
@@ -607,14 +787,16 @@
               renderGoogleAccountUI();
               resolve(resp.access_token);
             } else {
+              if (resp && resp.error) lastSyncError = String(resp.error);
               resolve(null);
             }
           },
-          error_callback: () => {
+          error_callback: (err) => {
             clearTimeout(timer);
             if (!settled) {
               settled = true;
               silentRefreshPromise = null;
+              lastSyncError = (err && (err.type || err.message)) ? String(err.type || err.message) : 'Auth required';
               resolve(null);
             }
           }
@@ -629,6 +811,7 @@
         clearTimeout(timer);
         settled = true;
         silentRefreshPromise = null;
+        lastSyncError = err && err.message ? err.message : 'OAuth error';
         resolve(null);
       }
     });
@@ -777,6 +960,18 @@
     const st = root.state;
     if (!st) return false;
 
+    const usePerpetual = isAppsScriptConfigured() && !isOAuthTokenValid();
+
+    if (isManual && !usePerpetual && navigator.onLine && !isOAuthTokenValid() && window.location.protocol !== 'file:') {
+      const directInput = document.getElementById('inputDirectAccessToken');
+      const hasDirect = directInput && directInput.value && directInput.value.trim().startsWith('ya29.');
+      if (!hasDirect && window.google && window.google.accounts && window.google.accounts.oauth2) {
+        pendingPostAuthAction = 'upload';
+        handleGoogleDriveConnect('upload');
+        return false;
+      }
+    }
+
     if (!navigator.onLine) {
       if (hasRealUserEditsInCurrentSession || isManual) {
         markDirtyEdit(st.lastSaved || Date.now());
@@ -798,9 +993,58 @@
     if (isCloudSyncInProgress && !useKeepalive) return false;
     isCloudSyncInProgress = true;
     updateSyncStatusBadge('syncing_cloud');
+    const uploadStartEpoch = localMutationEpoch;
 
     try {
-      let token = await ensureFreshDriveAccessToken(false);
+      let token = usePerpetual ? null : await ensureFreshDriveAccessToken(false);
+      if (!token && isAppsScriptConfigured()) {
+        const nowTs = Date.now();
+        if (hasLocalDirtyEdits || hasRealUserEditsInCurrentSession || isManual) {
+          st.lastSaved = Math.max(Number(st.lastSaved || 0), nowTs);
+        }
+        const payloadObj = JSON.parse(JSON.stringify(Object.assign({}, st, {
+          id: 'primary_workspace',
+          schemaVersion: E.SCHEMA_VERSION,
+          isTimerRunning: false,
+          pendingOfflineCloudSync: false,
+          lastSaved: Number(st.lastSaved || nowTs),
+          updatedAt: new Date(Number(st.lastSaved || nowTs)).toISOString()
+        })));
+        const perpRes = await callAppsScriptBridge('save', payloadObj, Boolean(useKeepalive));
+        lastKnownCloudModifiedMs = Math.max(lastKnownCloudModifiedMs, Number(perpRes.modifiedTimeMs || payloadObj.lastSaved || Date.now()));
+        root.oauthConfig.lastCloudSync = Number(payloadObj.lastSaved || Date.now());
+        root.oauthConfig.autoSync = true;
+        lastSyncError = null;
+        if (uploadStartEpoch === localMutationEpoch) {
+          clearDirtyEdit();
+          hasRealUserEditsInCurrentSession = false;
+          lastSavedDataSignature = E.computeCoreDataSignature(root.state);
+        } else {
+          scheduleExternalAutoSync(false);
+        }
+        await saveOAuthConfig();
+        safeLocalSet(LOCAL_FALLBACK_KEY, payloadObj);
+        await idbPutRecord(Object.assign({}, payloadObj, { id: 'primary_workspace' }));
+        await idbPutRecord(Object.assign({}, payloadObj, { id: 'google_drive_cloud_mirror' }));
+        updateSyncStatusBadge('synced_perpetual');
+        const statusEl = document.getElementById('driveModalStatusText');
+        if (statusEl) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          statusEl.textContent = st.lang === 'ar'
+            ? `♾️ تمت المزامنة الدائمة 24/7 مع Google Drive (${timeStr})`
+            : `♾️ 24/7 Perpetual Drive Sync Complete (${timeStr})`;
+        }
+        if (isManual && typeof root.showToast === 'function') {
+          root.showToast(
+            st.lang === 'ar'
+              ? '♾️ تمت المزامنة الدائمة مع Google Drive بنجاح!'
+              : '♾️ Synced permanently with Google Drive!',
+            'success'
+          );
+        }
+        return true;
+      }
+
       if (!token) {
         if (isManual) {
           pendingPostAuthAction = 'upload';
@@ -808,11 +1052,11 @@
           handleGoogleDriveConnect('upload');
           return false;
         }
-        if (hasRealUserEditsInCurrentSession) {
+        if (hasRealUserEditsInCurrentSession || hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0) {
           markDirtyEdit(st.lastSaved || Date.now());
           st.pendingOfflineCloudSync = true;
         }
-        updateSyncStatusBadge(root.diskFileHandle ? 'synced_disk' : 'offline_queued');
+        updateSyncStatusBadge(hasSavedGoogleConnection() ? 'resume_needed' : (root.diskFileHandle ? 'synced_disk' : 'offline_queued'));
         return false;
       }
 
@@ -829,7 +1073,7 @@
         lastSaved: Number(st.lastSaved || nowTs),
         updatedAt: new Date(Number(st.lastSaved || nowTs)).toISOString()
       })));
-      const fileContent = JSON.stringify(payloadObj, null, 2);
+      const fileContent = JSON.stringify(payloadObj);
 
       const uploadToFileId = async (activeToken, targetFileId) => {
         const metadata = { name: DRIVE_BACKUP_FILENAME, mimeType: 'application/json' };
@@ -857,7 +1101,7 @@
           },
           body: multipartBody
         };
-        if (multipartBody.length < 60000 || useKeepalive) {
+        if (useKeepalive && getUtf8ByteLength(multipartBody) < 62000) {
           fetchOpts.keepalive = true;
         }
         return fetch(url, fetchOpts);
@@ -912,8 +1156,15 @@
       root.oauthConfig.lastCloudSync = Number(payloadObj.lastSaved || Date.now());
       root.oauthConfig.autoSync = true;
       lastSyncError = null;
-      clearDirtyEdit();
-      lastSavedDataSignature = E.computeCoreDataSignature(root.state);
+
+      if (uploadStartEpoch === localMutationEpoch) {
+        clearDirtyEdit();
+        hasRealUserEditsInCurrentSession = false;
+        lastSavedDataSignature = E.computeCoreDataSignature(root.state);
+      } else {
+        // A newer edit occurred while uploading — schedule immediate follow-up sync
+        scheduleExternalAutoSync(false);
+      }
 
       await saveOAuthConfig();
 
@@ -948,7 +1199,7 @@
         st.pendingOfflineCloudSync = true;
         safeLocalSet(OFFLINE_OUTBOX_KEY, Object.assign({}, st, { id: 'primary_workspace', isTimerRunning: false }));
       }
-      updateSyncStatusBadge('offline_queued');
+      updateSyncStatusBadge(hasSavedGoogleConnection() && !isOAuthTokenValid() ? 'resume_needed' : 'offline_queued');
       return false;
     } finally {
       isCloudSyncInProgress = false;
@@ -957,6 +1208,16 @@
 
   async function restoreFromGoogleDriveNow(arg) {
     const isInteractive = arg !== 'SILENT_BG';
+    const usePerpetual = isAppsScriptConfigured() && !isOAuthTokenValid();
+    if (isInteractive && !usePerpetual && navigator.onLine && !isOAuthTokenValid() && window.location.protocol !== 'file:') {
+      const directInput = document.getElementById('inputDirectAccessToken');
+      const hasDirect = directInput && directInput.value && directInput.value.trim().startsWith('ya29.');
+      if (!hasDirect && window.google && window.google.accounts && window.google.accounts.oauth2) {
+        pendingPostAuthAction = 'pull';
+        handleGoogleDriveConnect('pull');
+        return false;
+      }
+    }
     if (!navigator.onLine) {
       if (isInteractive && typeof root.showToast === 'function') {
         root.showToast(root.state.lang === 'ar' ? '⚠️ لا يوجد اتصال بالإنترنت حالياً' : '⚠️ Offline right now', 'warn');
@@ -966,18 +1227,28 @@
 
     updateSyncStatusBadge('syncing_cloud');
     try {
-      const token = await ensureFreshDriveAccessToken(false);
-      if (!token) {
+      let token = usePerpetual ? null : await ensureFreshDriveAccessToken(false);
+      let fileId = null;
+      let cloudData = null;
+
+      if (!token && isAppsScriptConfigured()) {
+        const perpLoad = await callAppsScriptBridge('load', null);
+        cloudData = perpLoad.cloudData || null;
+        fileId = cloudData ? 'apps_script_drive' : null;
+      } else if (!token) {
         if (isInteractive) {
           pendingPostAuthAction = 'pull';
           handleGoogleDriveConnect('pull');
         } else {
-          updateSyncStatusBadge(root.diskFileHandle ? 'synced_disk' : 'saved_local');
+          updateSyncStatusBadge(hasSavedGoogleConnection() ? 'resume_needed' : (root.diskFileHandle ? 'synced_disk' : 'saved_local'));
         }
         return false;
+      } else {
+        const fetched = await fetchLatestCloudBackupObject(token);
+        fileId = fetched.fileId;
+        cloudData = fetched.cloudData;
       }
 
-      const { fileId, cloudData } = await fetchLatestCloudBackupObject(token);
       if (!fileId || !cloudData) {
         return await syncToGoogleDriveNow(isInteractive);
       }
@@ -992,14 +1263,42 @@
 
   async function smartReconcileWithGoogleCloud(isInteractive, options) {
     const isSignInFlow = Boolean(options && options.isSignInFlow);
+    const usePerpetual = isAppsScriptConfigured() && !isOAuthTokenValid();
+    if (isInteractive && !isSignInFlow && !usePerpetual && navigator.onLine && !isOAuthTokenValid() && window.location.protocol !== 'file:') {
+      const directInput = document.getElementById('inputDirectAccessToken');
+      const hasDirect = directInput && directInput.value && directInput.value.trim().startsWith('ya29.');
+      if (!hasDirect && window.google && window.google.accounts && window.google.accounts.oauth2) {
+        pendingPostAuthAction = 'smart';
+        handleGoogleDriveConnect('smart');
+        return false;
+      }
+    }
     if (!navigator.onLine && !isInteractive && !isSignInFlow) return false;
-    const token = await ensureFreshDriveAccessToken(false);
-    if (!token) return false;
+    let token = usePerpetual ? null : await ensureFreshDriveAccessToken(false);
+    const usingPerp = !token && isAppsScriptConfigured();
+    if (!token && !usingPerp) {
+      if (isInteractive) {
+        handleGoogleDriveConnect('smart');
+      } else if (hasSavedGoogleConnection() && navigator.onLine) {
+        updateSyncStatusBadge('resume_needed');
+      }
+      return false;
+    }
 
     const startEpoch = localMutationEpoch;
     try {
       updateSyncStatusBadge('syncing_cloud');
-      const { fileId, cloudData } = await fetchLatestCloudBackupObject(token);
+      let fileId = null;
+      let cloudData = null;
+      if (usingPerp) {
+        const perpLoad = await callAppsScriptBridge('load', null);
+        cloudData = perpLoad.cloudData || null;
+        fileId = cloudData ? 'apps_script_drive' : null;
+      } else {
+        const fetched = await fetchLatestCloudBackupObject(token);
+        fileId = fetched.fileId;
+        cloudData = fetched.cloudData;
+      }
       if (!fileId || !cloudData) {
         return await syncToGoogleDriveNow(isInteractive);
       }
@@ -1010,13 +1309,13 @@
       const localTs = Number(root.state.lastSaved || 0);
       const lastCloudSyncTs = Number((root.oauthConfig && root.oauthConfig.lastCloudSync) || 0);
 
-      // Case 1: No local dirty edits in this session & nothing changed while fetching -> pull cloud if newer
-      if (!userMutatedDuringFetch && !hasRealUserEditsInCurrentSession && !(hasLocalDirtyEdits && dirtyTs > cloudTs && lastCloudSyncTs > 0 && cloudTs <= lastCloudSyncTs)) {
+      // Case 1: Only overwrite local with cloud if there are NO pending dirty local edits
+      if (!userMutatedDuringFetch && !hasRealUserEditsInCurrentSession && !hasLocalDirtyEdits && !(dirtyTs > 0)) {
         if ((isSignInFlow && cloudTs >= localTs) || cloudTs > localTs || localTs === 0 || (lastCloudSyncTs > 0 && cloudTs > lastCloudSyncTs && cloudTs > localTs)) {
           const cloudSig = E.computeCoreDataSignature(cloudData);
           if (!isSignInFlow && localTs > 0 && lastSavedDataSignature && cloudSig === lastSavedDataSignature) {
             lastKnownCloudModifiedMs = Math.max(lastKnownCloudModifiedMs, cloudTs);
-            updateSyncStatusBadge('synced_cloud');
+            updateSyncStatusBadge(usingPerp ? 'synced_perpetual' : 'synced_cloud');
             return true;
           }
           return await applyCloudDataToLocalState(
@@ -1028,7 +1327,7 @@
       }
 
       // Case 2: Local edits exist AND cloud also updated -> Tombstone-aware smart merge!
-      if (userMutatedDuringFetch || hasRealUserEditsInCurrentSession || (hasLocalDirtyEdits && dirtyTs > 0)) {
+      if (userMutatedDuringFetch || hasRealUserEditsInCurrentSession || hasLocalDirtyEdits || dirtyTs > 0) {
         if (cloudTs > 0 && (cloudTs > lastCloudSyncTs || !lastCloudSyncTs)) {
           const mergedState = E.mergeWorkspaces(cloudData, root.state);
           if (userMutatedDuringFetch) {
@@ -1051,7 +1350,7 @@
       if (localTs > cloudTs && lastSavedDataSignature && E.computeCoreDataSignature(cloudData) !== lastSavedDataSignature) {
         return await syncToGoogleDriveNow(isInteractive);
       }
-      updateSyncStatusBadge('synced_cloud');
+      updateSyncStatusBadge(usingPerp ? 'synced_perpetual' : 'synced_cloud');
       return true;
     } catch (err) {
       lastSyncError = err && err.message ? err.message : 'Reconcile error';
@@ -1067,19 +1366,35 @@
     if (!root.oauthConfig || !root.oauthConfig.autoSync) return;
 
     const startEpoch = localMutationEpoch;
-    if (isTokenNearExpiry()) {
-      await ensureFreshDriveAccessToken(false);
+    const usingPerp = isAppsScriptConfigured() && !isOAuthTokenValid();
+
+    if (!usingPerp) {
+      if (isTokenNearExpiry()) {
+        await ensureFreshDriveAccessToken(false, true);
+      }
+      if (!isOAuthTokenValid() && !isAppsScriptConfigured()) return;
     }
-    if (!isOAuthTokenValid()) return;
     if (localMutationEpoch !== startEpoch || isCloudSyncInProgress || hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) return;
 
     try {
+      const localTs = Number((root.state && root.state.lastSaved) || 0);
+      if (isAppsScriptConfigured() && !isOAuthTokenValid()) {
+        const perpLoad = await callAppsScriptBridge('load', null);
+        if (localMutationEpoch !== startEpoch || isCloudSyncInProgress || hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) return;
+        if (Date.now() - lastLocalUiMutationAt < 5000) return;
+        const cloudData = perpLoad && perpLoad.cloudData;
+        const cloudTs = Number((cloudData && cloudData.lastSaved) || 0);
+        if (cloudData && cloudTs > localTs + 1500) {
+          await applyCloudDataToLocalState(cloudData, true, { applyNavigation: false });
+        }
+        return;
+      }
+
       const files = await findAllDriveBackupFiles(root.oauthConfig.accessToken);
       if (localMutationEpoch !== startEpoch || isCloudSyncInProgress || hasLocalDirtyEdits || hasRealUserEditsInCurrentSession) return;
       if (Date.now() - lastLocalUiMutationAt < 5000) return;
       if (!files || files.length === 0) return;
       const newestModMs = new Date(files[0].modifiedTime || 0).getTime() || 0;
-      const localTs = Number((root.state && root.state.lastSaved) || 0);
 
       if (newestModMs > lastKnownCloudModifiedMs + 1500 && newestModMs > localTs + 1500) {
         const { cloudData } = await fetchLatestCloudBackupObject(root.oauthConfig.accessToken);
@@ -1132,8 +1447,13 @@
       scope: 'https://www.googleapis.com/auth/drive.file',
       hint: userHint,
       login_hint: userHint,
+      use_fedcm_for_prompt: true,
       callback: async (resp) => {
-        if (!resp || !resp.access_token) return;
+        if (!resp || !resp.access_token) {
+          if (resp && resp.error) lastSyncError = String(resp.error);
+          updateSyncStatusBadge(hasSavedGoogleConnection() ? 'resume_needed' : (root.diskFileHandle ? 'synced_disk' : 'saved_local'));
+          return;
+        }
         root.oauthConfig.accessToken = resp.access_token;
         const expiresInSec = Number(resp.expires_in || 3599);
         root.oauthConfig.tokenExpiry = Date.now() + expiresInSec * 1000;
@@ -1150,6 +1470,10 @@
           await smartReconcileWithGoogleCloud(true, { isSignInFlow: true });
         }
         renderGoogleAccountUI();
+      },
+      error_callback: (err) => {
+        lastSyncError = (err && (err.type || err.message)) ? String(err.type || err.message) : 'Popup cancelled';
+        updateSyncStatusBadge(hasSavedGoogleConnection() ? 'resume_needed' : (root.diskFileHandle ? 'synced_disk' : 'saved_local'));
       }
     });
 
@@ -1162,8 +1486,12 @@
   }
 
   async function quickGoogleSignInOrSync() {
-    if (isOAuthTokenValid()) {
+    if (isOAuthTokenValid() || isAppsScriptConfigured()) {
       await smartReconcileWithGoogleCloud(true, { isSignInFlow: false });
+      return;
+    }
+    if (window.location.protocol !== 'file:' && window.google && window.google.accounts && window.google.accounts.oauth2) {
+      handleGoogleDriveConnect('smart');
       return;
     }
     const silentToken = await ensureFreshDriveAccessToken(false);
@@ -1216,13 +1544,33 @@
   function renderGoogleAccountUI() {
     const isAr = !(root.state && root.state.lang === 'en');
     const valid = isOAuthTokenValid();
+    const perp = isAppsScriptConfigured();
     const email = (root.oauthConfig && root.oauthConfig.userEmail) ? root.oauthConfig.userEmail : '';
     const titleEl = document.getElementById('munjizModalAccountTitle');
     const subEl = document.getElementById('munjizModalAccountSub');
     const btnLbl = document.getElementById('lblModalGoogleSignInBtn');
+    const perpBadge = document.getElementById('badgePerpetualState');
+
+    if (perpBadge) {
+      if (perp) {
+        perpBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white';
+        perpBadge.textContent = isAr ? 'مفعل 24/7 ✓' : 'Active 24/7 ✓';
+      } else {
+        perpBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        perpBadge.textContent = isAr ? 'اختياري' : 'Optional';
+      }
+    }
 
     if (titleEl && subEl && btnLbl) {
-      if (valid) {
+      if (perp && !valid) {
+        titleEl.textContent = isAr
+          ? '♾️ المزامنة السحابية الدائمة 24/7 مفعلة (Google Drive)'
+          : '♾️ 24/7 Perpetual Google Drive Sync Active';
+        subEl.textContent = isAr
+          ? 'المزامنة تعمل تلقائياً في الخلفية دائماً بدون انتهاء بعد 60 دقيقة'
+          : 'Continuous automatic background sync active with zero 60-minute expiration';
+        btnLbl.textContent = isAr ? 'مزامنة وتحديث الآن ♾️' : 'Sync Now ♾️';
+      } else if (valid) {
         titleEl.textContent = isAr
           ? `✅ متصل بحساب Google${email ? ` (${email})` : ''}`
           : `✅ Signed in with Google${email ? ` (${email})` : ''}`;
@@ -1285,11 +1633,15 @@
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     const email = (root.oauthConfig && root.oauthConfig.userEmail) ? root.oauthConfig.userEmail : '';
     const shortName = email ? email.split('@')[0] : '';
+    const perp = isAppsScriptConfigured();
 
     if (lbl && dot) {
       if (activeStatus === 'syncing_cloud') {
         dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
         lbl.textContent = isAr ? '☁️ جاري المزامنة...' : '☁️ Syncing...';
+      } else if (activeStatus === 'synced_perpetual' || ((activeStatus === 'synced_cloud' || activeStatus === 'saved_local') && perp && !isOAuthTokenValid())) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        lbl.textContent = isAr ? '♾️ متزامن تلقائياً (دائم) ✓' : '♾️ 24/7 Auto-Synced ✓';
       } else if (activeStatus === 'synced_cloud') {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         lbl.textContent = isAr
@@ -1298,6 +1650,12 @@
       } else if (activeStatus === 'synced_disk') {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         lbl.textContent = isAr ? `💾 محفوظ بالقرص ✓` : `💾 Disk Synced ✓`;
+      } else if (activeStatus === 'resume_needed' || (!perp && !isOAuthTokenValid() && navigator.onLine && hasSavedGoogleConnection() && (activeStatus === 'offline_queued' || activeStatus === 'saved_local'))) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        const hasQ = hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0 || hasRealUserEditsInCurrentSession;
+        lbl.textContent = hasQ
+          ? (isAr ? `🔄 اضغط لتجديد المزامنة (${shortName || 'Google'})` : `🔄 Click to Re-Sync (${shortName || 'Google'})`)
+          : (isAr ? `🔄 تجديد جلسة (${shortName || 'Google'})` : `🔄 Reconnect (${shortName || 'Google'})`);
       } else if (activeStatus === 'offline_queued') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
         lbl.textContent = isAr ? '📦 محفوظ محلياً (بانتظار الرفع)' : '📦 Saved Locally (Queued)';
@@ -1314,6 +1672,10 @@
       modalStatus.textContent = isAr
         ? `💾 المزامنة المباشرة مع ملف القرص نشطة ✓ (آخر كتابة: ${timeStr})`
         : `💾 Live Disk File Auto-Sync Active ✓ (Last write: ${timeStr})`;
+    } else if (modalStatus && !perp && (activeStatus === 'resume_needed' || (!isOAuthTokenValid() && navigator.onLine && hasSavedGoogleConnection() && activeStatus === 'offline_queued'))) {
+      modalStatus.textContent = isAr
+        ? '🔄 انتهت صلاحية جلسة Google بعد مرور ساعة (سياسة أمان Google) — لتجنب التجديد كل ساعة فعّل "♾️ المزامنة الدائمة 24/7" بالأسفل أو اضغط "🔄 مزامنة ذكية الآن" للتجديد الفوري.'
+        : '🔄 Google 1-hour session expired (Google OAuth policy) — enable "♾️ 24/7 Sync" below for zero re-auth forever, or click "Smart Sync Now".';
     } else if (modalStatus && activeStatus === 'offline_queued') {
       modalStatus.textContent = isAr
         ? `📴 التعديلات محفوظة بأمان محلياً (${timeStr}) وسيتم رفعها تلقائياً فور اتصال الإنترنت وتسجيل الدخول.`
@@ -1817,9 +2179,15 @@
   /* ========================================================================
    * LIFECYCLE EVENT LISTENERS & BACKGROUND HEARTBEATS
    * ======================================================================== */
+  let lastUnloadSyncTriggeredAt = 0;
+
   function handleAppCloseOrHide(isUnload) {
     const st = root.state;
     if (!st) return;
+    if (autoSyncDebounceTimer) {
+      clearTimeout(autoSyncDebounceTimer);
+      autoSyncDebounceTimer = null;
+    }
     const wasRunning = Boolean(st.isTimerRunning);
     if (isUnload && wasRunning) {
       stopAndFlushActiveTaskTimer();
@@ -1831,7 +2199,20 @@
       markDirtyEdit(now);
     }
     persistLiveTimerCheckpoint(true);
-    if (hasRealUserEditsInCurrentSession && (hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0) && navigator.onLine && isOAuthTokenValid()) {
+    const hasPending = hasRealUserEditsInCurrentSession || hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0;
+    if (hasPending && hasFinishedInitialLocalLoad) {
+      const outboxSnap = JSON.parse(JSON.stringify(Object.assign({}, st, {
+        id: 'primary_workspace',
+        isTimerRunning: false,
+        pendingOfflineCloudSync: true
+      })));
+      safeLocalSet(OFFLINE_OUTBOX_KEY, outboxSnap);
+      safeLocalSet(LOCAL_FALLBACK_KEY, outboxSnap);
+      if (!getSavedDirtyTimestamp()) markDirtyEdit(st.lastSaved || Date.now());
+    }
+    const nowMs = Date.now();
+    if (hasPending && navigator.onLine && (isOAuthTokenValid() || isAppsScriptConfigured()) && (nowMs - lastUnloadSyncTriggeredAt > 400)) {
+      lastUnloadSyncTriggeredAt = nowMs;
       syncToGoogleDriveNow(false, true);
     }
   }
@@ -1877,8 +2258,16 @@
 
   if (!periodicSyncHeartbeat) {
     periodicSyncHeartbeat = setInterval(() => {
-      if (navigator.onLine && hasRealUserEditsInCurrentSession && (hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0) && isOAuthTokenValid()) {
+      const hasPending = hasLocalDirtyEdits || getSavedDirtyTimestamp() > 0 || hasRealUserEditsInCurrentSession;
+      if (!navigator.onLine || !hasPending || !root.oauthConfig || root.oauthConfig.autoSync === false) return;
+      if (isOAuthTokenValid() || isAppsScriptConfigured()) {
         syncToGoogleDriveNow(false, false);
+      } else if (hasSavedGoogleConnection() && (Date.now() - lastSilentRefreshAttemptAt > 120000)) {
+        lastSilentRefreshAttemptAt = Date.now();
+        ensureFreshDriveAccessToken(false, true).then((tok) => {
+          if (tok) syncToGoogleDriveNow(false, false);
+          else updateSyncStatusBadge('resume_needed');
+        }).catch(() => {});
       }
     }, 8000);
   }
@@ -1893,8 +2282,8 @@
 
   if (!proactiveTokenTimer) {
     proactiveTokenTimer = setInterval(() => {
-      if (navigator.onLine && isTokenNearExpiry()) {
-        ensureFreshDriveAccessToken(false).catch(() => {});
+      if (navigator.onLine && isTokenNearExpiry() && hasSavedGoogleConnection() && !isAppsScriptConfigured()) {
+        ensureFreshDriveAccessToken(false, true).catch(() => {});
       }
     }, 60000);
   }
@@ -1912,6 +2301,10 @@
     writeStateToLinkedDiskFile,
     verifyDiskHandlePermission,
     isOAuthTokenValid,
+    isAppsScriptConfigured,
+    configureAppsScriptSync,
+    generateRandomSyncSecret,
+    generateAppsScriptCode,
     handleGoogleDriveConnect,
     quickGoogleSignInOrSync,
     syncToGoogleDriveNow,
@@ -1936,7 +2329,8 @@
       lastLocalUiMutationAt,
       lastKnownCloudModifiedMs,
       lastSyncError,
-      isTokenValid: isOAuthTokenValid()
+      isTokenValid: isOAuthTokenValid(),
+      appsScriptEnabled: isAppsScriptConfigured()
     })
   };
 }(typeof globalThis !== 'undefined' ? globalThis : window));

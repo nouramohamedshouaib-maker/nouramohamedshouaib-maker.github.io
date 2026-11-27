@@ -1,13 +1,14 @@
 /* ==========================================================================
- * MUNJIZ PRO SERVICE WORKER (v17)
+ * MUNJIZ PRO SERVICE WORKER (v19)
  * Clean Offline-First App Shell + Background Sync Queue Flush
  * ========================================================================== */
-const CACHE_NAME = 'munjiz-pwa-v17';
-const CDN_CACHE_NAME = 'munjiz-cdn-v17';
+const CACHE_NAME = 'munjiz-pwa-v19';
+const CDN_CACHE_NAME = 'munjiz-cdn-v19';
 
 const CORE_ASSETS = [
   './',
   './index.html',
+  './munjiz-tailwind.css',
   './munjiz-engine.js',
   './munjiz-sync.js',
   './munjiz-pro.js',
@@ -97,6 +98,7 @@ self.addEventListener('fetch', (event) => {
     (req.mode === 'navigate' ||
       url.pathname.endsWith('/') ||
       url.pathname.endsWith('/index.html') ||
+      url.pathname.endsWith('/munjiz-tailwind.css') ||
       url.pathname.endsWith('/munjiz-engine.js') ||
       url.pathname.endsWith('/munjiz-sync.js') ||
       url.pathname.endsWith('/munjiz-pro.js'));
